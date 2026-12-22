@@ -42,3 +42,12 @@ dialog>*{display:block;width:100%;margin-bottom:10px;text-align:left}dialog labe
 #lv{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:28vw;max-width:140px;border-radius:12px;z-index:2;transform:scaleX(-1)}
 .kinfo,.kctl{position:relative;z-index:2;text-align:center}.kinfo{font-size:1.3rem;text-shadow:0 1px 4px #0008}.kctl{display:flex;gap:14px}
 .kctl button{width:58px;height:58px;border-radius:50%;background:#ffffff33;font-size:1.4rem}.kctl .end{background:#e53935}.kctl .off{background:#fff;opacity:.6}
+/* Email/password authentication screens */
+.auth-form{width:100%;display:grid;gap:12px;text-align:center}
+.auth-form>p:first-child{margin:2px 0 6px}
+.auth-form input{min-height:54px;border:2px solid #d6e6fa;border-radius:14px;padding:14px 16px;background:#fff}
+.auth-form input:focus{outline:none;border-color:#d99a00;box-shadow:0 0 0 3px #d99a001c}
+.auth-form .btn{min-height:56px;margin-top:4px}
+.auth-switch{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:.94rem}
+.auth-switch button{color:var(--p);font-weight:700;text-decoration:underline;min-height:36px;padding:0 4px}
+#authErr{width:100%;max-width:380px;overflow-wrap:anywhere}

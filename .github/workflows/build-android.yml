@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Stage static web app
+        run: npm run stage:web
+
       - name: Generate Android project
         run: npx cap add android
 

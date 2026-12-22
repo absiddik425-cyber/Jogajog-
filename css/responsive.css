@@ -1,0 +1,4 @@
+@media(max-width:899px){#pane{display:none}body.inchat #side{display:none}body.inchat #pane{display:flex}}
+@media(min-width:900px){#shell{grid-template-columns:380px 1fr}#back{display:none}#side{border-right:1px solid var(--ln)}}
+@media(max-width:360px){.av{width:40px;height:40px}.comp button{min-width:34px}}
+@media(display-mode:standalone){body{overscroll-behavior:none}}

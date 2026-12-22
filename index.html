@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0755C9"><title>Jogajog – যোগাযোগ</title><link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<div id="splash"><img src="assets/logo/logo.png" alt="Jogajog"><b>যোগাযোগ</b></div>
+<section id="auth" class="screen hide">
+<select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select>
+<img class="logo" src="assets/logo/logo.png" alt="Jogajog"><h1 data-i="welcome"></h1>
+<div id="s-welcome"><p data-i="tag"></p><br><button id="start" class="btn" data-i="start"></button></div>
+<div id="s-phone" class="hide"><p data-i="enterPhone"></p><input id="phone" type="tel" placeholder="+8801XXXXXXXXX"><br><br><button id="sendOtp" class="btn" data-i="continue"></button></div>
+<div id="s-otp" class="hide"><p data-i="enterOtp"></p><input id="otp" inputmode="numeric" maxlength="6"><br><br><button id="verify" class="btn" data-i="verify"></button></div>
+<div id="s-setup" class="hide"><p data-i="setup"></p><input id="pname" data-p="name"><br><br><input id="pabout" data-p="about"><br><br><input id="pphoto" type="file" accept="image/*"><br><br><button id="saveProfile" class="btn" data-i="save"></button></div>
+<p id="authErr" class="err"></p><div id="recaptcha"></div></section>
+<section id="main" class="hide"><div id="shell">
+<aside id="side"><header class="bar"><img class="mini" src="assets/logo/logo.png" alt=""><b>Jogajog</b><span class="sp"></span><button id="bSearch" aria-label="Search">🔍</button><button id="bCam" aria-label="Camera">📷</button><button id="bMenu" aria-label="Menu">⋮</button></header>
+<input id="q" class="hide" data-p="search">
+<nav class="tabs"><button data-tab="chats" class="on" data-i="chats"></button><button data-tab="status" data-i="status"></button><button data-tab="calls" data-i="calls"></button></nav>
+<div id="chats" class="tab list on"></div><div id="status" class="tab list"></div><div id="calls" class="tab list"></div>
+<button id="fab" class="fab" data-t="chats" aria-label="New">✎</button></aside>
+<main id="pane"><div id="empty"><img src="assets/logo/logo.png" alt=""><p data-i="tag"></p></div>
+<div id="chat" class="hide"><header class="bar"><button id="back" aria-label="Back">←</button><span id="cAv"></span><div class="mid"><b id="cName"></b><small id="cSub"></small></div><button id="bVoice" aria-label="Voice call">📞</button><button id="bVideo" aria-label="Video call">🎥</button></header>
+<div id="msgs"></div><div id="replyBar" class="hide"><span id="replyTxt"></span><button id="replyX">✕</button></div><div id="emo" class="hide"></div>
+<footer class="comp"><button id="bEmo">😊</button><button id="bAtt">📎</button><button id="bLoc">📍</button><input id="in" data-p="message" autocomplete="off"><button id="bMic">🎤</button><button id="bSend" class="send">➤</button></footer>
+<input type="file" id="fileIn" class="hide"></div></main></div>
+<input type="file" id="sFile" class="hide" accept="image/*" capture="environment">
+<dialog id="dMsg"><div class="rxs"><button class="rxb" data-e="👍">👍</button><button class="rxb" data-e="❤️">❤️</button><button class="rxb" data-e="😂">😂</button><button class="rxb" data-e="😮">😮</button><button class="rxb" data-e="😢">😢</button><button class="rxb" data-e="🙏">🙏</button></div><button id="aReply" data-i="reply"></button><button id="aEdit" data-i="edit"></button><button id="aDel" data-i="del"></button><button id="aCopy" data-i="copy"></button></dialog>
+<dialog id="dMenu"><button id="mNew" data-i="newChat"></button><button id="mSet" data-i="settings"></button><button id="mOut" data-i="logout"></button></dialog>
+<dialog id="dNew"><h3 data-i="newChat"></h3><input id="np" type="tel" placeholder="+8801XXXXXXXXX"><button id="nFind" class="btn" data-i="find"></button><button id="nSync" data-i="sync"></button><button id="nInv" data-i="invite"></button><div id="nRes"></div><button class="x" data-close>✕</button></dialog>
+<dialog id="dSet"><h3 data-i="settings"></h3><label data-i="language"></label><select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select><input id="sn" data-p="name"><input id="sa" data-p="about"><input id="sp" type="file" accept="image/*"><h4 data-i="privacy"></h4><label><input id="pLast" type="checkbox"> <span data-i="showLast"></span></label><label><input id="pRec" type="checkbox"> <span data-i="receipts"></span></label><button id="bNotif" data-i="enableNotif"></button><button id="bInstall" class="hide" data-i="install"></button><h4 data-i="aboutApp"></h4><p data-i="aboutTxt"></p><button id="sSave" class="btn" data-i="save"></button><button id="sOut" data-i="logout"></button><button class="x" data-close>✕</button></dialog>
+<dialog id="dStat"><h3 data-i="status"></h3><textarea id="st" rows="3"></textarea><select id="sb"><option value="#0755C9">Blue</option><option value="#078BEE">Sky</option><option value="#00A3C4">Teal</option><option value="#102B59">Navy</option></select><input id="sf" type="file" accept="image/*,video/*"><button id="stPost" class="btn" data-i="post"></button><button class="x" data-close>✕</button></dialog>
+<dialog id="dView"><div id="vBody"></div></dialog>
+<dialog id="dIn"><h3 data-i="incoming"></h3><p id="inName"></p><button id="inYes" class="btn" data-i="accept"></button><button id="inNo" data-i="reject"></button></dialog>
+<div id="call" class="hide"><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div class="kinfo"><b id="kName"></b><div id="kState"></div></div><div class="kctl"><button id="kMute">🎙️</button><button id="kCam">📷</button><button id="kFlip">🔄</button><button id="kEnd" class="end">📵</button></div></div>
+</section><script type="module" src="js/app.js"></script></body></html>

@@ -3,11 +3,22 @@
 <section id="auth" class="screen hide">
 <select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select>
 <img class="logo" src="assets/logo/logo.png" alt="Jogajog"><h1 data-i="welcome"></h1>
-<div id="s-welcome"><p data-i="tag"></p><br><button id="start" class="btn" data-i="start"></button></div>
-<div id="s-phone" class="hide"><p data-i="enterPhone"></p><input id="phone" type="tel" placeholder="+8801XXXXXXXXX"><br><br><button id="sendOtp" class="btn" data-i="continue"></button></div>
-<div id="s-otp" class="hide"><p data-i="enterOtp"></p><input id="otp" inputmode="numeric" maxlength="6"><br><br><button id="verify" class="btn" data-i="verify"></button></div>
-<div id="s-setup" class="hide"><p data-i="setup"></p><input id="pname" data-p="name"><br><br><input id="pabout" data-p="about"><br><br><input id="pphoto" type="file" accept="image/*"><br><br><button id="saveProfile" class="btn" data-i="save"></button></div>
-<p id="authErr" class="err"></p><div id="recaptcha"></div></section>
+<div id="s-login" class="auth-form">
+<p data-i="loginHint"></p>
+<input id="loginEmail" type="email" autocomplete="email" placeholder="Email address">
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn" class="btn" data-i="login"></button>
+<p class="auth-switch"><span data-i="noAccount"></span> <button id="showSignup" type="button" data-i="signup"></button></p>
+</div>
+<div id="s-signup" class="auth-form hide">
+<p data-i="signupHint"></p>
+<input id="signupName" type="text" autocomplete="name" placeholder="Full name">
+<input id="signupEmail" type="email" autocomplete="email" placeholder="Email address">
+<input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (minimum 6 characters)">
+<button id="signupBtn" class="btn" data-i="createAccount"></button>
+<p class="auth-switch"><span data-i="haveAccount"></span> <button id="showLogin" type="button" data-i="login"></button></p>
+</div>
+<p id="authErr" class="err"></p></section>
 <section id="main" class="hide"><div id="shell">
 <aside id="side"><header class="bar"><img class="mini" src="assets/logo/logo.png" alt=""><b>Jogajog</b><span class="sp"></span><button id="bSearch" aria-label="Search">🔍</button><button id="bCam" aria-label="Camera">📷</button><button id="bMenu" aria-label="Menu">⋮</button></header>
 <input id="q" class="hide" data-p="search">

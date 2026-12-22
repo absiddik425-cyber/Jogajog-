@@ -1,7 +1,7 @@
 {
   "appId": "com.absiddik425.jogajog",
   "appName": "Jogajog",
-  "webDir": ".",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"

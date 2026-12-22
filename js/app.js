@@ -24,7 +24,7 @@ $('#bInstall').onclick=()=>ip?.prompt();
 $('#showSignup').onclick=()=>{err();authMode('signup')};
 $('#showLogin').onclick=()=>{err();authMode('login')};
 $('#loginBtn').onclick=async()=>{err();const email=$('#loginEmail').value.trim(),password=$('#loginPassword').value;if(!email||!password)return err({message:t('requiredFields')});try{await loginEmail(email,password)}catch(e){err(e)}};
-$('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim(),password=$('#signupPassword').value;if(!name||!email||!password)return err({message:t('requiredFields')});if(password.length<6)return err({message:t('passwordShort')});try{await signupEmail({name,email,password})}catch(e){err(e)}};
+$('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim(),password=$('#signupPassword').value;if(!name||!email||!password)return err({message:t('requiredFields')});if(password.length<6)return err({message:t('passwordShort')});try{await signupEmail({name,email,password});await boot(auth.currentUser)}catch(e){err(e)}};
 async function boot(u){$('#splash').classList.add('hide');if(!u){booted=false;show('#auth');authMode('login');return}
 me=await getUser(u.uid);if(!me?.name){show('#auth');authMode('login');err({message:'This account has no profile. Please create a new account.'});return}if(booted)return;booted=true;me.uid=u.uid;U[u.uid]={...me,_t:Date.now()};show('#main');startApp()}
 onAuthStateChanged(auth,boot);

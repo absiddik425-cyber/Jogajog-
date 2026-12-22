@@ -1,5 +1,5 @@
 import {auth,db} from "./firebase.js";
-import {onAuthStateChanged,sendOtp,verifyOtp,getUser,saveProfile,logout} from "./auth.js";
+import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";import {DEFAULT_CC} from "./config.js";
 import {doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -12,7 +12,7 @@ const U={};let me,peer,conv={},msgs=[],replyTo=null,sel=null,chats=[],stats=[],h
 const other=c=>c.members.find(x=>x!==me.uid);
 async function user(uid){if(!U[uid]||Date.now()-U[uid]._t>6e4)U[uid]={...(await getUser(uid)),uid,_t:Date.now()};return U[uid]}
 const show=id=>['#auth','#main'].forEach(s=>$(s).classList.toggle('hide',s!==id));
-const step=s=>['welcome','phone','otp','setup'].forEach(x=>$('#s-'+x).classList.toggle('hide',x!==s));
+const authMode=s=>['login','signup'].forEach(x=>$('#s-'+x).classList.toggle('hide',x!==s));
 const err=e=>{$('#authErr').textContent=e?.message||''};
 apply();
 $$('.langSel').forEach(s=>s.onchange=e=>{setLang(e.target.value);if(me){renderChats();renderStatus();renderCalls()}});
@@ -21,13 +21,12 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#bInstall').classList.remove('hide')});
 $('#bInstall').onclick=()=>ip?.prompt();
 /* auth */
-$('#start').onclick=()=>step('phone');
-$('#sendOtp').onclick=async()=>{err();try{await sendOtp($('#phone').value.trim());step('otp')}catch(e){err(e)}};
-$('#verify').onclick=async()=>{err();try{await verifyOtp($('#otp').value.trim())}catch(e){err(e)}};
-$('#saveProfile').onclick=async()=>{err();const n=$('#pname').value.trim();if(!n)return err({message:t('name')});
-try{await saveProfile({name:n,about:$('#pabout').value.trim(),file:$('#pphoto').files[0]});boot(auth.currentUser)}catch(e){err(e)}};
-async function boot(u){$('#splash').classList.add('hide');if(!u){booted=false;show('#auth');step('welcome');return}
-me=await getUser(u.uid);if(!me?.name){show('#auth');step('setup');return}if(booted)return;booted=true;me.uid=u.uid;U[u.uid]={...me,_t:Date.now()};show('#main');startApp()}
+$('#showSignup').onclick=()=>{err();authMode('signup')};
+$('#showLogin').onclick=()=>{err();authMode('login')};
+$('#loginBtn').onclick=async()=>{err();const email=$('#loginEmail').value.trim(),password=$('#loginPassword').value;if(!email||!password)return err({message:t('requiredFields')});try{await loginEmail(email,password)}catch(e){err(e)}};
+$('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim(),password=$('#signupPassword').value;if(!name||!email||!password)return err({message:t('requiredFields')});if(password.length<6)return err({message:t('passwordShort')});try{await signupEmail({name,email,password})}catch(e){err(e)}};
+async function boot(u){$('#splash').classList.add('hide');if(!u){booted=false;show('#auth');authMode('login');return}
+me=await getUser(u.uid);if(!me?.name){show('#auth');authMode('login');err({message:'This account has no profile. Please create a new account.'});return}if(booted)return;booted=true;me.uid=u.uid;U[u.uid]={...me,_t:Date.now()};show('#main');startApp()}
 onAuthStateChanged(auth,boot);
 function startApp(){C.opts.receipts=me.privacy?.receipts!==false;C.presence(true);
 addEventListener('pagehide',()=>C.presence(false));document.addEventListener('visibilitychange',()=>C.presence(!document.hidden));

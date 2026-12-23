@@ -1,4 +1,4 @@
-import {collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,getDocs,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,getDocs,increment,startAt,endAt,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import {auth,db,storage} from "./firebase.js";
 const cid=(a,b)=>[a,b].sort().join('_');
@@ -24,4 +24,16 @@ const mref=id=>doc(db,'conversations',cur.id,'messages',id);
 export const edit=(id,text)=>updateDoc(mref(id),{text,edited:true});
 export const remove=id=>updateDoc(mref(id),{text:'',media:null,deleted:true});
 export const react=(id,e)=>updateDoc(mref(id),{[`reactions.${auth.currentUser.uid}`]:e});
-export async function findUsers(phones){const out=[];for(let i=0;i<phones.length;i+=10){const s=await getDocs(query(collection(db,'users'),where('phone','in',phones.slice(i,i+10))));s.forEach(d=>d.id!==auth.currentUser.uid&&out.push({uid:d.id,...d.data()}))}return out}
+export async function findUsers(name){
+ const term=String(name||'').trim().toLocaleLowerCase();
+ if(term.length<2) return [];
+ const users=collection(db,'users'),found=new Map();
+ const searches=[
+  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\\uf8ff'),limit(20)),
+  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\\uf8ff'),limit(20))
+ ];
+ for(const q of searches){
+  try{const snap=await getDocs(q);snap.forEach(d=>{if(d.id!==auth.currentUser.uid)found.set(d.id,{uid:d.id,...d.data()})})}catch(e){console.warn('Name search query failed',e)}
+ }
+ return [...found.values()].slice(0,20);
+}

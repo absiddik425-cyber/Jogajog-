@@ -10,4 +10,3 @@ export const firebaseConfig={
 };
 // STUN works for many networks; add a TURN server for reliable calls behind strict NATs.
 export const ICE=[{urls:"stun:stun.l.google.com:19302"}/*,{urls:"turn:YOUR_TURN",username:"u",credential:"p"}*/];
-export const DEFAULT_CC="+880"; // used when syncing local-format contact numbers

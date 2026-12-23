@@ -5,16 +5,22 @@
 <img class="logo" src="assets/logo/logo.png" alt="Jogajog"><h1 data-i="welcome"></h1>
 <div id="s-login" class="auth-form">
 <p data-i="loginHint"></p>
-<input id="loginEmail" type="email" autocomplete="email" placeholder="Email address">
+<input id="loginContact" type="text" autocomplete="username" placeholder="Email address or phone number">
+<input id="loginCode" type="tel" value="+966" inputmode="tel" aria-label="Country calling code" placeholder="+966">
 <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+<div id="loginOtpArea" class="hide"><input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="SMS verification code"><button id="loginVerify" class="btn" type="button">Verify phone number</button></div>
+<div id="loginRecaptcha"></div>
 <button id="loginBtn" class="btn" data-i="login"></button>
 <p class="auth-switch"><span data-i="noAccount"></span> <button id="showSignup" type="button" data-i="signup"></button></p>
 </div>
 <div id="s-signup" class="auth-form hide">
 <p data-i="signupHint"></p>
 <input id="signupName" type="text" autocomplete="name" placeholder="Full name">
-<input id="signupEmail" type="email" autocomplete="email" placeholder="Email address">
-<input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (minimum 6 characters)">
+<input id="signupContact" type="text" autocomplete="username" placeholder="Email address or phone number">
+<input id="signupCode" type="tel" value="+966" inputmode="tel" aria-label="Country calling code" placeholder="+966">
+<input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (email accounts only)">
+<div id="signupOtpArea" class="hide"><input id="signupOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="SMS verification code"><button id="signupVerify" class="btn" type="button">Verify phone number</button></div>
+<div id="signupRecaptcha"></div>
 <button id="signupBtn" class="btn" data-i="createAccount"></button>
 <p class="auth-switch"><span data-i="haveAccount"></span> <button id="showLogin" type="button" data-i="login"></button></p>
 </div>

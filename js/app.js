@@ -1,5 +1,5 @@
 import {auth,db} from "./firebase.js";
-import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout,startPhoneVerification,verifyPhoneCode} from "./auth.js";
+import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";
 import {doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -23,15 +23,8 @@ $('#bInstall').onclick=()=>ip?.prompt();
 /* auth */
 $('#showSignup').onclick=()=>{err();authMode('signup')};
 $('#showLogin').onclick=()=>{err();authMode('login')};
-let phoneFlow={login:null,signup:null};
-function phoneFrom(value,code){const raw=value.trim();if(raw.includes('@'))return null;const n=raw.replace(/[\\s()()-]/g,'');const cc=(code||'+966').trim().replace(/[^+0-9]/g,'');return n.startsWith('+')?n:cc+n.replace(/^0/,'')}
-function isEmail(value){return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.trim())}
-function updateAuthFields(mode){const value=$('#'+mode+'Contact').value.trim(),email=isEmail(value);$('#'+mode+'Code').classList.toggle('hide',email);$('#'+mode+'Password').classList.toggle('hide',!email);$('#'+mode+'OtpArea').classList.add('hide')}
-['login','signup'].forEach(mode=>$('#'+mode+'Contact').addEventListener('input',()=>updateAuthFields(mode)));
-$('#loginBtn').onclick=async()=>{err();const value=$('#loginContact').value.trim();if(!value)return err({message:t('requiredFields')});try{if(isEmail(value)){const password=$('#loginPassword').value;if(!password)return err({message:t('requiredFields')});await loginEmail(value,password)}else{const phone=phoneFrom(value,$('#loginCode').value);if(!/^\\+[1-9]\\d{7,14}$/.test(phone))return err({message:'Enter a valid phone number with country code.'});await startPhoneVerification(phone,'loginRecaptcha');phoneFlow.login=phone;$('#loginOtpArea').classList.remove('hide');err({message:'SMS code sent. Enter the verification code.'})}}catch(e){err(e)}};
-$('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim(),value=$('#signupContact').value.trim();if(!name||!value)return err({message:t('requiredFields')});try{if(isEmail(value)){const password=$('#signupPassword').value;if(!password)return err({message:t('requiredFields')});if(password.length<6)return err({message:t('passwordShort')});await signupEmail({name,email:value,password});await boot(auth.currentUser)}else{const phone=phoneFrom(value,$('#signupCode').value);if(!/^\\+[1-9]\\d{7,14}$/.test(phone))return err({message:'Enter a valid phone number with country code.'});await startPhoneVerification(phone,'signupRecaptcha');phoneFlow.signup={phone,name};$('#signupOtpArea').classList.remove('hide');err({message:'SMS code sent. Enter the verification code.'})}}catch(e){err(e)}};
-$('#loginVerify').onclick=async()=>{err();try{const result=await verifyPhoneCode($('#loginOtp').value);let profile=await getUser(result.user.uid);if(!profile){const name=prompt('Enter your full name to finish setting up Jogajog:');if(!name?.trim())return err({message:'Name is required to finish setup.'});await saveProfile({name:name.trim(),about:''})}await boot(result.user)}catch(e){err(e)}};
-$('#signupVerify').onclick=async()=>{err();try{const result=await verifyPhoneCode($('#signupOtp').value);await saveProfile({name:phoneFlow.signup?.name||'Jogajog User',about:''});await boot(result.user)}catch(e){err(e)}};
+$('#loginBtn').onclick=async()=>{err();const email=$('#loginContact').value.trim(),password=$('#loginPassword').value;if(!email||!password)return err({message:t('requiredFields')});try{await loginEmail(email,password)}catch(e){err(e)}};
+$('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim(),email=$('#signupContact').value.trim(),password=$('#signupPassword').value;if(!name||!email||!password)return err({message:t('requiredFields')});if(password.length<6)return err({message:t('passwordShort')});try{await signupEmail({name,email,password});await boot(auth.currentUser)}catch(e){err(e)}};
 async function boot(u){$('#splash').classList.add('hide');if(!u){booted=false;show('#auth');authMode('login');return}
 me=await getUser(u.uid);if(!me?.name){show('#auth');authMode('login');err({message:'This account has no profile. Please create a new account.'});return}if(!me.nameLower){await saveProfile({name:me.name,about:me.about||''});me=await getUser(u.uid)}if(booted)return;booted=true;me.uid=u.uid;U[u.uid]={...me,_t:Date.now()};show('#main');startApp()}
 onAuthStateChanged(auth,boot);

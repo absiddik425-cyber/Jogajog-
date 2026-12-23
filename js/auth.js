@@ -1,4 +1,4 @@
-import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import {auth,db,storage} from "./firebase.js";
@@ -17,18 +17,3 @@ export async function saveProfile({name,about,file}){const u=auth.currentUser;le
 }
 export const logout=()=>signOut(auth);
 
-let phoneConfirmation=null,phoneVerifier=null;
-export async function startPhoneVerification(phone,containerId){
- if(phoneVerifier){try{phoneVerifier.clear()}catch{} phoneVerifier=null}
- phoneVerifier=new RecaptchaVerifier(auth,containerId,{size:"invisible"});
- await phoneVerifier.render();
- phoneConfirmation=await signInWithPhoneNumber(auth,phone,phoneVerifier);
- return true;
-}
-export async function verifyPhoneCode(code){
- if(!phoneConfirmation)throw new Error("Please request an SMS code first.");
- const result=await phoneConfirmation.confirm(code.trim());
- phoneConfirmation=null;
- try{phoneVerifier?.clear()}catch{} phoneVerifier=null;
- return result;
-}

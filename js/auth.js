@@ -13,6 +13,6 @@ export async function signupEmail({name,email,password}){
 export async function getUser(uid){const s=await getDoc(doc(db,'users',uid));return s.exists()?{uid,...s.data()}:null}
 export async function saveProfile({name,about,file}){const u=auth.currentUser;let photo;
  if(file){const r=ref(storage,`users/${u.uid}/avatar`);await uploadBytes(r,file);photo=await getDownloadURL(r)}
- await setDoc(doc(db,'users',u.uid),{name,about:about||'',email:u.email,...(photo&&{photo}),updatedAt:serverTimestamp()},{merge:true})
+ await setDoc(doc(db,'users',u.uid),{name, nameLower:name.trim().toLocaleLowerCase(),about:about||'',email:u.email,...(photo&&{photo}),updatedAt:serverTimestamp()},{merge:true})
 }
 export const logout=()=>signOut(auth);

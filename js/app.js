@@ -59,7 +59,7 @@ function renderCalls(){$('#calls').innerHTML=hist.map(h=>{const out=h.from===me.
 return`<div class="row" data-c="${esc(pid)}" data-v="${h.video?1:0}">${av(p)}<div class="mid"><b>${esc(p.name||p.phone)}</b><small>${out?'↗':'↙'} ${h.video?'🎥':'📞'} ${miss?t('missed'):''} ${new Date(h.at).toLocaleString()}${h.duration?' · '+h.duration+'s':''}</small></div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noCalls')}</p>`;
 $$('[data-c]').forEach(r=>r.onclick=async()=>{peer=await user(r.dataset.c);call(r.dataset.v==='1')})}
 /* status */
-$('#bCam').onclick=()=>$('#sFile').click();
+
 $('#sFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await S.post({file:f})}catch(x){alert(x.message)}};
 $('#stPost').onclick=async()=>{const f=$('#sf').files[0],tx=$('#st').value.trim();if(!f&&!tx)return;try{await S.post({text:tx,bg:$('#sb').value,file:f});$('#st').value='';$('#sf').value='';$('#dStat').close()}catch(x){alert(x.message)}};
 function view(g){let i=0;const d=$('#dView');
@@ -107,11 +107,11 @@ $('#inYes').onclick=async()=>{$('#dIn').close();try{showCall(p.name||p.phone,d.v
 $('#inNo').onclick=()=>{$('#dIn').close();W.reject(id)}}
 /* contacts */
 const norm=p=>{p=p.replace(/[^\d+]/g,'');if(p.startsWith('+'))return p;if(p.startsWith('00'))return'+'+p.slice(2);return DEFAULT_CC+p.replace(/^0/,'')};
-function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.phone)}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
+function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.about||u.email||'')}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
 $('#nRes').onclick=e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();openChat(r.dataset.u)}};
-$('#nFind').onclick=async()=>{try{showRes(await C.findUsers([norm($('#np').value)]))}catch(e){alert(e.message)}};
-$('#nSync').onclick=async()=>{if(!navigator.contacts?.select)return alert(t('noSync'));try{const r=await navigator.contacts.select(['tel'],{multiple:true});showRes(await C.findUsers([...new Set(r.flatMap(c=>c.tel).map(norm))]))}catch(e){alert(e.message)}};
-$('#nInv').onclick=()=>{const d={title:'Jogajog',text:'Join me on Jogajog / যোগাযোগ',url:location.origin};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard?.writeText(d.url)};
+$('#nFind').onclick=async()=>{const name=$('#np').value.trim();if(name.length<2)return alert(t('searchMin'));try{showRes(await C.findUsers(name))}catch(e){alert(e.message)}};
+
+
 /* settings */
 async function openSet(){delete U[me.uid];me=await user(me.uid);$('#sn').value=me.name||'';$('#sa').value=me.about||'';$('#pLast').checked=me.privacy?.lastSeen!==false;$('#pRec').checked=me.privacy?.receipts!==false;apply();$('#dSet').showModal()}
 $('#sSave').onclick=async()=>{try{await saveProfile({name:$('#sn').value.trim()||me.name,about:$('#sa').value.trim(),file:$('#sp').files[0]});

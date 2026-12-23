@@ -30,8 +30,8 @@ export async function findUsers(name){
  const users=collection(db,'users'),found=new Map();
  // Prefix search for normalized names and legacy display-name fields.
  const searches=[
-  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\\uf8ff'),limit(50)),
-  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\\uf8ff'),limit(50))
+  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\uf8ff'),limit(50)),
+  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\uf8ff'),limit(50))
  ];
  for(const q of searches){
   try{

@@ -9,8 +9,12 @@ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){t
 const cands=(col,p)=>onSnapshot(collection(cref,col),q=>q.docChanges().forEach(c=>c.type==='added'&&p.addIceCandidate(c.doc.data()).catch(()=>{})));
 export async function start(peer,video,u){await prep(video,u);const r=doc(collection(db,'calls'));cref=r;const p=pc;
 p.onicecandidate=e=>e.candidate&&addDoc(collection(r,'callerCandidates'),e.candidate.toJSON());
-const o=await p.createOffer();await p.setLocalDescription(o);
-await setDoc(r,{from:auth.currentUser.uid,to:peer.uid,video,status:'ringing',at:Date.now(),offer:{type:o.type,sdp:o.sdp}});
+const o=await p.createOffer();
+// Create the parent call document before ICE gathering starts. This prevents
+// early ICE candidates from being rejected by participant-only Firestore rules.
+await setDoc(r,{from:auth.currentUser.uid,to:peer.uid,video,status:'preparing',at:Date.now()});
+await p.setLocalDescription(o);
+await updateDoc(r,{offer:{type:o.type,sdp:o.sdp},status:'ringing'});
 let got=false;subs.push(onSnapshot(r,async s=>{const d=s.data();if(!d)return;
 if(d.answer&&!got){got=true;await p.setRemoteDescription(d.answer);subs.push(cands('calleeCandidates',p))}
 if(d.status==='rejected'||d.status==='ended')cleanup()}));

@@ -1,12 +1,12 @@
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as S from "./status.js";
-import {t,apply,setLang} from "./language.js";import {DEFAULT_CC} from "./config.js";
+import {t,apply,setLang} from "./language.js";
 import {doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lnk=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
-const av=(u,c='')=>u?.photo?`<img class="av ${c}" src="${esc(u.photo)}" alt="">`:`<span class="av ${c}">${esc((u?.name||u?.phone||'?')[0]).toUpperCase()}</span>`;
+const av=(u,c='')=>u?.photo?`<img class="av ${c}" src="${esc(u.photo)}" alt="">`:`<span class="av ${c}">${esc((u?.name||'?')[0]).toUpperCase()}</span>`;
 const time=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const U={};let me,peer,conv={},msgs=[],replyTo=null,sel=null,chats=[],stats=[],hist=[],booted=false,ip,rec,chunks,tm,vt,inUnsub;
 const other=c=>c.members.find(x=>x!==me.uid);
@@ -48,7 +48,7 @@ $('#back').onclick=()=>{document.body.classList.remove('inchat');C.close();$('#c
 /* lists */
 function renderChats(){const q=$('#q').value.toLowerCase();
 $('#chats').innerHTML=chats.filter(c=>{const u=U[other(c)]||{};return !q||(u.name||'').toLowerCase().includes(q)||(c.lastText||'').toLowerCase().includes(q)}).map(c=>{const p=U[other(c)]||{},n=c.unread?.[me.uid]||0;
-return`<div class="row" data-u="${esc(other(c))}">${av(p)}<div class="mid"><b>${esc(p.name||p.phone)}</b><small>${esc(c.lastText)}</small></div><div class="end"><small>${time(c.lastAt)}</small>${n?`<i class="badge">${n}</i>`:''}</div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noChats')}</p>`}
+return`<div class="row" data-u="${esc(other(c))}">${av(p)}<div class="mid"><b>${esc(p.name||t('unknownUser'))}</b><small>${esc(c.lastText)}</small></div><div class="end"><small>${time(c.lastAt)}</small>${n?`<i class="badge">${n}</i>`:''}</div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noChats')}</p>`}
 $('#chats').onclick=e=>{const r=e.target.closest('[data-u]');r&&openChat(r.dataset.u)};
 function renderStatus(){const live=stats.map(g=>({...g,items:g.items.filter(i=>i.expires>Date.now())})).filter(g=>g.items.length);
 $('#status').innerHTML=`<div class="row" id="myStat">${av(me)}<div class="mid"><b>${t('myStatus')}</b><small>${t('tapStatus')}</small></div></div>`+live.map(g=>{const un=g.items.some(i=>!(i.seenBy||[]).includes(me.uid));
@@ -56,7 +56,7 @@ return`<div class="row" data-g="${esc(g.uid)}">${av(g,'ring '+(un?'':'seen'))}<d
 $('#myStat').onclick=()=>$('#dStat').showModal();
 $$('[data-g]').forEach(r=>r.onclick=()=>view(live.find(g=>g.uid===r.dataset.g)))}
 function renderCalls(){$('#calls').innerHTML=hist.map(h=>{const out=h.from===me.uid,pid=out?h.to:h.from,p=U[pid]||{},miss=!out&&!h.answeredAt;
-return`<div class="row" data-c="${esc(pid)}" data-v="${h.video?1:0}">${av(p)}<div class="mid"><b>${esc(p.name||p.phone)}</b><small>${out?'↗':'↙'} ${h.video?'🎥':'📞'} ${miss?t('missed'):''} ${new Date(h.at).toLocaleString()}${h.duration?' · '+h.duration+'s':''}</small></div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noCalls')}</p>`;
+return`<div class="row" data-c="${esc(pid)}" data-v="${h.video?1:0}">${av(p)}<div class="mid"><b>${esc(p.name||t('unknownUser'))}</b><small>${out?'↗':'↙'} ${h.video?'🎥':'📞'} ${miss?t('missed'):''} ${new Date(h.at).toLocaleString()}${h.duration?' · '+h.duration+'s':''}</small></div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noCalls')}</p>`;
 $$('[data-c]').forEach(r=>r.onclick=async()=>{peer=await user(r.dataset.c);call(r.dataset.v==='1')})}
 /* status */
 
@@ -68,7 +68,7 @@ b.innerHTML=(s.media?(s.media.type.startsWith('video/')?`<video src="${esc(s.med
 d.onclick=e=>{if(e.target.tagName==='VIDEO')return;i++;go()};d.onclose=()=>clearTimeout(vt);d.showModal();go()}
 /* chat */
 async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');
-$('#cName').textContent=peer.name||peer.phone;$('#cAv').innerHTML=av(peer);msgs=[];conv={};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';$('#cSub').textContent='';
+$('#cName').textContent=peer.name||t('unknownUser');$('#cAv').innerHTML=av(peer);msgs=[];conv={};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';$('#cSub').textContent='';
 C.open(peer,{msgs:m=>{msgs=m;renderMsgs()},conv:c=>{conv=c;sub()},peer:p=>{peer={...peer,...p,uid};U[uid]={...peer,_t:Date.now()};sub()}})}
 function sub(){const ty=conv.typing?.[peer.uid];let s='';if(ty&&Date.now()-ty<4000){s=t('typing');setTimeout(sub,4100)}else if(peer.online)s=t('online');else if(peer.lastSeen&&peer.privacy?.lastSeen!==false)s=t('lastSeen')+' '+new Date(peer.lastSeen).toLocaleString();$('#cSub').textContent=s}
 function renderMsgs(){const box=$('#msgs'),down=box.scrollHeight-box.scrollTop-box.clientHeight<120;
@@ -98,15 +98,14 @@ const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},conne
 function startTimer(){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#kState').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
 function endUI(){clearInterval(tm);$('#call').classList.add('hide');$('#lv').srcObject=null;$('#rv').srcObject=null}
 function showCall(name,video){$('#call').classList.remove('hide');$('#call').classList.toggle('audio',!video);$('#kName').textContent=name;$('#kState').textContent=t('calling');$$('.kctl button').forEach(b=>b.classList.remove('off'))}
-async function call(video){try{showCall(peer.name||peer.phone,video);await W.start(peer,video,ui)}catch(e){alert(e.message);endUI()}}
+async function call(video){try{showCall(peer.name||t('unknownUser'),video);await W.start(peer,video,ui)}catch(e){alert(e.message);endUI()}}
 $('#bVoice').onclick=()=>call(false);$('#bVideo').onclick=()=>call(true);
 $('#kEnd').onclick=()=>W.hangup();
 $('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',W.mute());$('#kCam').onclick=e=>e.currentTarget.classList.toggle('off',W.cam());$('#kFlip').onclick=()=>W.flip().catch(x=>alert(x.message));
-async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||p.phone)+(d.video?' 🎥':' 📞');$('#dIn').showModal();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
-$('#inYes').onclick=async()=>{$('#dIn').close();try{showCall(p.name||p.phone,d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
+async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
+$('#inYes').onclick=async()=>{$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
 $('#inNo').onclick=()=>{$('#dIn').close();W.reject(id)}}
 /* contacts */
-const norm=p=>{p=p.replace(/[^\d+]/g,'');if(p.startsWith('+'))return p;if(p.startsWith('00'))return'+'+p.slice(2);return DEFAULT_CC+p.replace(/^0/,'')};
 function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.about||u.email||'')}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
 $('#nRes').onclick=e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();openChat(r.dataset.u)}};
 $('#nFind').onclick=async()=>{const name=$('#np').value.trim();if(name.length<2)return alert(t('searchMin'));try{showRes(await C.findUsers(name))}catch(e){alert(e.message)}};

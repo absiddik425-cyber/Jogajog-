@@ -29,8 +29,8 @@ export async function findUsers(name){
  if(term.length<2) return [];
  const users=collection(db,'users'),found=new Map();
  const searches=[
-  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\\uf8ff'),limit(20)),
-  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\\uf8ff'),limit(20))
+  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\uf8ff'),limit(20)),
+  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\uf8ff'),limit(20))
  ];
  for(const q of searches){
   try{const snap=await getDocs(q);snap.forEach(d=>{if(d.id!==auth.currentUser.uid)found.set(d.id,{uid:d.id,...d.data()})})}catch(e){console.warn('Name search query failed',e)}

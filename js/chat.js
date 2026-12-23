@@ -28,12 +28,40 @@ export async function findUsers(name){
  const term=String(name||'').trim().toLocaleLowerCase();
  if(term.length<2) return [];
  const users=collection(db,'users'),found=new Map();
+ // Prefix search for normalized names and legacy display-name fields.
  const searches=[
-  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\uf8ff'),limit(20)),
-  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\uf8ff'),limit(20))
+  query(users,orderBy('nameLower'),startAt(term),endAt(term+'\\uf8ff'),limit(50)),
+  query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\\uf8ff'),limit(50))
  ];
  for(const q of searches){
-  try{const snap=await getDocs(q);snap.forEach(d=>{if(d.id!==auth.currentUser.uid)found.set(d.id,{uid:d.id,...d.data()})})}catch(e){console.warn('Name search query failed',e)}
+  try{
+   const snap=await getDocs(q);
+   snap.forEach(d=>{if(d.id!==auth.currentUser.uid)found.set(d.id,{uid:d.id,...d.data()})});
+  }catch(e){console.warn('Name prefix search failed:',e);}
+ }
+ // Fallback also supports matches in the middle of a name and older profiles
+ // that do not yet have the normalized nameLower field.
+ if(found.size===0){
+  const snap=await getDocs(query(users,limit(300)));
+  snap.forEach(d=>{
+   const data=d.data(),display=String(data.name||'');
+   const normalized=String(data.nameLower||display).trim().toLocaleLowerCase();
+   if(d.id!==auth.currentUser.uid && normalized.includes(term))
+    found.set(d.id,{uid:d.id,...data});
+  });
+ } else {
+  // Add substring matches from a bounded scan when prefix results are sparse.
+  if(found.size<20){
+   try{
+    const snap=await getDocs(query(users,limit(300)));
+    snap.forEach(d=>{
+     const data=d.data(),display=String(data.name||'');
+     const normalized=String(data.nameLower||display).trim().toLocaleLowerCase();
+     if(d.id!==auth.currentUser.uid && normalized.includes(term))
+      found.set(d.id,{uid:d.id,...data});
+    });
+   }catch(e){console.warn('Name substring search failed:',e);}
+  }
  }
  return [...found.values()].slice(0,20);
 }

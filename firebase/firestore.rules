@@ -18,15 +18,27 @@ service cloud.firestore {
         allow read: if signedIn() && (!exists(convPath()) || isMember());
         allow create: if signedIn() && isMember() && request.resource.data.from == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() <= 4000;
-        allow update: if signedIn() && isMember() && (resource.data.from == request.auth.uid
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'seen']));
+        allow update: if signedIn() && isMember() && (
+          (resource.data.from == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'deleted', 'media']))
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'seen'])
+        );
         allow delete: if false;
       }
     }
     match /calls/{id} {
-      allow create: if signedIn() && request.resource.data.from == request.auth.uid;
-      allow read, update: if signedIn() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
-      match /{sub}/{docId} { allow read, write: if signedIn(); }
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.status == 'preparing';
+      allow read, update: if signedIn()
+        && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+      match /{sub}/{docId} {
+        allow read, write: if signedIn()
+          && (request.auth.uid == get(/databases/$(database)/documents/calls/$(id)).data.from
+            || request.auth.uid == get(/databases/$(database)/documents/calls/$(id)).data.to);
+      }
     }
     match /status/{sid} {
       allow read: if signedIn() && resource.data.expires > request.time.toMillis();

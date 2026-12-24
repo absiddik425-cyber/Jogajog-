@@ -50,7 +50,7 @@ jobs:
           ]
           for item in permissions:
               if item not in s:
-                  s = s.replace(marker, item + "\\n" + marker, 1)
+                  s = s.replace(marker, item + "\n" + marker, 1)
           p.write_text(s)
           PY
 

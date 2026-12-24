@@ -138,7 +138,9 @@ $('#nFind').onclick=async()=>{const name=$('#np').value.trim();if(name.length<2)
 
 
 /* settings */
-async function openSet(){delete U[me.uid];me=await user(me.uid);$('#sn').value=me.name||'';$('#sa').value=me.about||'';$('#pLast').checked=me.privacy?.lastSeen!==false;$('#pRec').checked=me.privacy?.receipts!==false;apply();$('#dSet').showModal()}
+const profilePreview=(()=>{const img=document.createElement('img');img.id='spPreview';img.className='av hide';img.alt='Profile photo preview';img.style.cssText='width:76px;height:76px;margin:0 auto 8px;object-fit:cover';$('#sp').insertAdjacentElement('beforebegin',img);return img})();
+async function openSet(){delete U[me.uid];me=await user(me.uid);$('#sn').value=me.name||'';$('#sa').value=me.about||'';$('#pLast').checked=me.privacy?.lastSeen!==false;$('#pRec').checked=me.privacy?.receipts!==false;profilePreview.src=me.photo||'';profilePreview.classList.toggle('hide',!me.photo);$('#sp').value='';apply();$('#dSet').showModal()}
+$('#sp').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('শুধু ছবি নির্বাচন করুন।');e.target.value='';return}profilePreview.src=URL.createObjectURL(f);profilePreview.classList.remove('hide')};
 $('#sSave').onclick=async()=>{try{await saveProfile({name:$('#sn').value.trim()||me.name,about:$('#sa').value.trim(),file:$('#sp').files[0]});
 const privacy={lastSeen:$('#pLast').checked,receipts:$('#pRec').checked};await updateDoc(doc(db,'users',me.uid),{privacy});C.opts.receipts=privacy.receipts;delete U[me.uid];me=await user(me.uid);$('#dSet').close()}catch(e){alert(e.message)}};
 $('#bNotif').onclick=()=>'Notification'in window&&Notification.requestPermission();

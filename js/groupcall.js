@@ -62,6 +62,7 @@ export function listenIncoming(cb){
  }));
 }
 export const watch=(id,cb)=>onSnapshot(doc(db,'groupCalls',id),s=>cb(s.data()||{}));
+export async function reject(id){const field='participants.'+me();await updateDoc(doc(db,'groupCalls',id),{[field]:'declined'}).catch(()=>{})}
 export async function hangup(ui){if(callRef)await updateDoc(callRef,{status:'ended',endedAt:Date.now()}).catch(()=>{});cleanup(ui)}
 function cleanup(ui){subs.forEach(x=>x());subs=[];peers.forEach(p=>{try{p.close()}catch{}});peers.clear();local?.getTracks().forEach(t=>t.stop());local=null;callRef=null;ui?.end?.()}
 export const mute=()=>{const t=local?.getAudioTracks()[0];if(t)t.enabled=!t.enabled;return t?!t.enabled:false};

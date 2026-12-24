@@ -121,7 +121,7 @@ function ringStart(){
 document.addEventListener('pointerdown',()=>{if(ringCtx?.state==='suspended')ringCtx.resume().catch(()=>{})},{once:true});
 $('#dIn').addEventListener('close',ringStop);
 /* calls */
-const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},connected:startTimer,end:endUI};
+const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},connected:()=>{ringStop();startTimer()},end:endUI};
 function startTimer(){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#kState').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
 function endUI(){clearInterval(tm);$('#call').classList.add('hide');$('#call').classList.remove('group');$('#rv').classList.remove('hide');$('#gRemote').innerHTML='';$('#lv').srcObject=null;$('#rv').srcObject=null}
 function showCall(name,video,group=false){$('#call').classList.remove('hide');$('#call').classList.toggle('audio',!video);$('#call').classList.toggle('group',group);$('#rv').classList.toggle('hide',group);$('#gRemote').innerHTML='';$('#kName').textContent=name;$('#kState').textContent=t('calling');$$('.kctl button').forEach(b=>b.classList.remove('off'))}

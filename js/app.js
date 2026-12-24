@@ -67,7 +67,7 @@ const go=()=>{clearTimeout(vt);if(i>=g.items.length){d.close();return}const s=g.
 b.innerHTML=(s.media?(s.media.type.startsWith('video/')?`<video src="${esc(s.media.url)}" autoplay playsinline controls></video>`:`<img src="${esc(s.media.url)}" alt="">`):'')+(s.text?`<div>${esc(s.text)}</div>`:'');vt=setTimeout(()=>{i++;go()},s.media?.type?.startsWith('video/')?15000:5000)};
 d.onclick=e=>{if(e.target.tagName==='VIDEO')return;i++;go()};d.onclose=()=>clearTimeout(vt);d.showModal();go()}
 /* chat */
-async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice,#bVideo').forEach?.(()=>{});$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');
+async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');
 $('#cName').textContent=peer.name||t('unknownUser');$('#cAv').innerHTML=av(peer);msgs=[];conv={};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';$('#cSub').textContent='';
 C.open(peer,{msgs:m=>{msgs=m;renderMsgs()},conv:c=>{conv=c;sub()},peer:p=>{peer={...peer,...p,uid};U[uid]={...peer,_t:Date.now()};sub()}})}
 function sub(){if(!peer){$('#cSub').textContent=(conv.members?.length||0)+' জন সদস্য';return}const ty=conv.typing?.[peer.uid];let s='';if(ty&&Date.now()-ty<4000){s=t('typing');setTimeout(sub,4100)}else if(peer.online)s=t('online');else if(peer.lastSeen&&peer.privacy?.lastSeen!==false)s=t('lastSeen')+' '+new Date(peer.lastSeen).toLocaleString();$('#cSub').textContent=s}

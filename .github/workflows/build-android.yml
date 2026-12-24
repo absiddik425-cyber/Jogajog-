@@ -33,6 +33,13 @@ jobs:
       - name: Stage static web app
         run: npm run stage:web
 
+      - name: Validate JavaScript syntax
+        run: |
+          for file in www/js/*.js; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
+
       - name: Generate Android project
         run: npx cap add android
 

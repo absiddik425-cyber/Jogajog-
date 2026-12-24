@@ -93,6 +93,32 @@ $('#bEmo').onclick=()=>$('#emo').classList.toggle('hide');$('#emo').onclick=e=>{
 $('#bLoc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{$('#in').value=`📍 https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;doSend()},e=>alert(e.message));
 $('#bMic').onclick=async()=>{if(rec){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());const f=new File(chunks,'voice.webm',{type:'audio/webm'});rec=null;$('#bMic').classList.remove('rec');doSend(f)};rec.start();$('#bMic').classList.add('rec')}catch(e){alert(e.message)}};
+/* Incoming-call ringtone: loops while the incoming-call dialog is open. */
+let ringTimer=null,ringCtx=null;
+function ringStop(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
+function ringStart(){
+ ringStop();
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{
+  ringCtx ||= new AC();
+  const beep=()=>{
+   if(!ringCtx||ringCtx.state!=='running')return;
+   const now=ringCtx.currentTime;
+   [0,0.24].forEach(offset=>{
+    const osc=ringCtx.createOscillator(),gain=ringCtx.createGain();
+    osc.type='sine';osc.frequency.value=880;
+    gain.gain.setValueAtTime(0.0001,now+offset);
+    gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.19);
+    osc.connect(gain);gain.connect(ringCtx.destination);
+    osc.start(now+offset);osc.stop(now+offset+0.2);
+   });
+  };
+  ringCtx.resume().then(()=>{beep();ringTimer=setInterval(beep,1700)}).catch(()=>{});
+ }catch(e){console.warn('Ringtone unavailable',e)}
+}
+document.addEventListener('pointerdown',()=>{if(ringCtx?.state==='suspended')ringCtx.resume().catch(()=>{})},{once:true});
+$('#dIn').addEventListener('close',ringStop);
 /* calls */
 const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},connected:startTimer,end:endUI};
 function startTimer(){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#kState').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
@@ -102,9 +128,9 @@ async function call(video){try{showCall(peer.name||t('unknownUser'),video);await
 $('#bVoice').onclick=()=>call(false);$('#bVideo').onclick=()=>call(true);
 $('#kEnd').onclick=()=>W.hangup();
 $('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',W.mute());$('#kCam').onclick=e=>e.currentTarget.classList.toggle('off',W.cam());$('#kFlip').onclick=()=>W.flip().catch(x=>alert(x.message));
-async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
-$('#inYes').onclick=async()=>{$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
-$('#inNo').onclick=()=>{$('#dIn').close();W.reject(id)}}
+async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
+$('#inYes').onclick=async()=>{ringStop();$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
+$('#inNo').onclick=()=>{ringStop();$('#dIn').close();W.reject(id)}}
 /* contacts */
 function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.about||u.email||'')}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
 $('#nRes').onclick=e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();openChat(r.dataset.u)}};

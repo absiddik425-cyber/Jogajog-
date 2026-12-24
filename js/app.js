@@ -2,14 +2,14 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";
-import {doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,collection,setDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lnk=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 const av=(u,c='')=>u?.photo?`<img class="av ${c}" src="${esc(u.photo)}" alt="">`:`<span class="av ${c}">${esc((u?.name||'?')[0]).toUpperCase()}</span>`;
 const time=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const U={};let me,peer,conv={},msgs=[],replyTo=null,sel=null,chats=[],stats=[],hist=[],booted=false,ip,rec,chunks,tm,vt,inUnsub;
-const other=c=>c.members.find(x=>x!==me.uid);
+const other=c=>c.type==='group'?null:c.members.find(x=>x!==me.uid);
 async function user(uid){if(!U[uid]||Date.now()-U[uid]._t>6e4)U[uid]={...(await getUser(uid)),uid,_t:Date.now()};return U[uid]}
 const show=id=>['#auth','#main'].forEach(s=>$(s).classList.toggle('hide',s!==id));
 const authMode=s=>['login','signup'].forEach(x=>$('#s-'+x).classList.toggle('hide',x!==s));
@@ -30,7 +30,7 @@ me=await getUser(u.uid);if(!me?.name){show('#auth');authMode('login');err({messa
 onAuthStateChanged(auth,boot);
 function startApp(){C.opts.receipts=me.privacy?.receipts!==false;C.presence(true);
 addEventListener('pagehide',()=>C.presence(false));document.addEventListener('visibilitychange',()=>C.presence(!document.hidden));
-C.watchChats(async l=>{await Promise.all(l.map(c=>user(other(c))));chats=l;renderChats();notify(l)});
+C.watchChats(async l=>{await Promise.all(l.filter(c=>c.type!=='group').map(c=>user(other(c))));chats=l;renderChats();notify(l)});
 S.watch(g=>{stats=g;renderStatus()});
 W.history(async h=>{await Promise.all(h.map(x=>user(x.from===me.uid?x.to:x.from)));hist=h;renderCalls()});
 W.listenIncoming(onIncoming)}
@@ -47,9 +47,9 @@ $('#mOut').onclick=$('#sOut').onclick=async()=>{await C.presence(false);await lo
 $('#back').onclick=()=>{document.body.classList.remove('inchat');C.close();$('#chat').classList.add('hide');$('#empty').classList.remove('hide')};
 /* lists */
 function renderChats(){const q=$('#q').value.toLowerCase();
-$('#chats').innerHTML=chats.filter(c=>{const u=U[other(c)]||{};return !q||(u.name||'').toLowerCase().includes(q)||(c.lastText||'').toLowerCase().includes(q)}).map(c=>{const p=U[other(c)]||{},n=c.unread?.[me.uid]||0;
-return`<div class="row" data-u="${esc(other(c))}">${av(p)}<div class="mid"><b>${esc(p.name||t('unknownUser'))}</b><small>${esc(c.lastText)}</small></div><div class="end"><small>${time(c.lastAt)}</small>${n?`<i class="badge">${n}</i>`:''}</div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noChats')}</p>`}
-$('#chats').onclick=e=>{const r=e.target.closest('[data-u]');r&&openChat(r.dataset.u)};
+$('#chats').innerHTML=chats.filter(c=>{const u=U[other(c)]||{},name=c.type==='group'?c.name:(u.name||'');return !q||name.toLowerCase().includes(q)||(c.lastText||'').toLowerCase().includes(q)}).map(c=>{const group=c.type==='group',p=U[other(c)]||{},n=c.unread?.[me.uid]||0,name=group?(c.name||'গ্রুপ'):(p.name||t('unknownUser'));
+return`<div class="row" data-conv="${esc(c.id)}" data-group="${group?'1':'0'}" data-u="${esc(other(c)||'')}">${group?'<span class="av">👥</span>':av(p)}<div class="mid"><b>${esc(name)}</b><small>${group?'গ্রুপ · ':''}${esc(c.lastText||'')}</small></div><div class="end"><small>${time(c.lastAt||c.createdAt||Date.now())}</small>${n?`<i class="badge">${n}</i>`:''}</div></div>`}).join('')||`<p class="muted" style="padding:20px">${t('noChats')}</p>`}
+$('#chats').onclick=e=>{const r=e.target.closest('[data-conv]');if(!r)return;r.dataset.group==='1'?openGroupChat(chats.find(c=>c.id===r.dataset.conv)):openChat(r.dataset.u)};
 function renderStatus(){const live=stats.map(g=>({...g,items:g.items.filter(i=>i.expires>Date.now())})).filter(g=>g.items.length);
 $('#status').innerHTML=`<div class="row" id="myStat">${av(me)}<div class="mid"><b>${t('myStatus')}</b><small>${t('tapStatus')}</small></div></div>`+live.map(g=>{const un=g.items.some(i=>!(i.seenBy||[]).includes(me.uid));
 return`<div class="row" data-g="${esc(g.uid)}">${av(g,'ring '+(un?'':'seen'))}<div class="mid"><b>${esc(g.uid===me.uid?t('myStatus'):g.name)}</b><small>${time(g.items.at(-1).at)}</small></div></div>`}).join('');
@@ -67,10 +67,10 @@ const go=()=>{clearTimeout(vt);if(i>=g.items.length){d.close();return}const s=g.
 b.innerHTML=(s.media?(s.media.type.startsWith('video/')?`<video src="${esc(s.media.url)}" autoplay playsinline controls></video>`:`<img src="${esc(s.media.url)}" alt="">`):'')+(s.text?`<div>${esc(s.text)}</div>`:'');vt=setTimeout(()=>{i++;go()},s.media?.type?.startsWith('video/')?15000:5000)};
 d.onclick=e=>{if(e.target.tagName==='VIDEO')return;i++;go()};d.onclose=()=>clearTimeout(vt);d.showModal();go()}
 /* chat */
-async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');
+async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice,#bVideo').forEach?.(()=>{});$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');
 $('#cName').textContent=peer.name||t('unknownUser');$('#cAv').innerHTML=av(peer);msgs=[];conv={};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';$('#cSub').textContent='';
 C.open(peer,{msgs:m=>{msgs=m;renderMsgs()},conv:c=>{conv=c;sub()},peer:p=>{peer={...peer,...p,uid};U[uid]={...peer,_t:Date.now()};sub()}})}
-function sub(){const ty=conv.typing?.[peer.uid];let s='';if(ty&&Date.now()-ty<4000){s=t('typing');setTimeout(sub,4100)}else if(peer.online)s=t('online');else if(peer.lastSeen&&peer.privacy?.lastSeen!==false)s=t('lastSeen')+' '+new Date(peer.lastSeen).toLocaleString();$('#cSub').textContent=s}
+function sub(){if(!peer){$('#cSub').textContent=(conv.members?.length||0)+' জন সদস্য';return}const ty=conv.typing?.[peer.uid];let s='';if(ty&&Date.now()-ty<4000){s=t('typing');setTimeout(sub,4100)}else if(peer.online)s=t('online');else if(peer.lastSeen&&peer.privacy?.lastSeen!==false)s=t('lastSeen')+' '+new Date(peer.lastSeen).toLocaleString();$('#cSub').textContent=s}
 function renderMsgs(){const box=$('#msgs'),down=box.scrollHeight-box.scrollTop-box.clientHeight<120;
 box.innerHTML=msgs.map(m=>{const mine=m.from===me.uid;let b='';if(m.replyTo)b+=`<div class="quote">${esc(m.replyTo.text)}</div>`;
 if(m.deleted)b+=`<i class="muted">🚫 ${t('deleted')}</i>`;else{const md=m.media;if(md){const ty=md.type||'';b+=ty.startsWith('image/')?`<img class="media" src="${esc(md.url)}" alt="">`:ty.startsWith('video/')?`<video class="media" controls src="${esc(md.url)}"></video>`:ty.startsWith('audio/')?`<audio controls src="${esc(md.url)}"></audio>`:`<a href="${esc(md.url)}" target="_blank" rel="noopener">📄 ${esc(md.name)}</a>`}if(m.text)b+=`<div>${lnk(m.text)}</div>`}
@@ -131,6 +131,11 @@ $('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',W.mute());$('#kCam
 async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
 $('#inYes').onclick=async()=>{ringStop();$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
 $('#inNo').onclick=()=>{ringStop();$('#dIn').close();W.reject(id)}}
+/* group chat creation */
+const groupMembers=new Map();
+$('#bNewGroup').onclick=()=>{$('#dNew').close();groupMembers.clear();$('#gName').value='';$('#gSearch').value='';$('#gRes').innerHTML='';$('#dGroup').showModal()};
+$('#gFind').onclick=async()=>{const q=$('#gSearch').value.trim();if(q.length<2)return alert('কমপক্ষে ২ অক্ষর লিখুন');try{const found=await C.findUsers(q);$('#gRes').innerHTML=found.map(u=>`<label class="row"><input type="checkbox" data-guid="${esc(u.uid)}" ${groupMembers.has(u.uid)?'checked':''}><span>${esc(u.name||'ব্যবহারকারী')}</span></label>`).join('')||'<p>কোনো সদস্য পাওয়া যায়নি</p>';$('#gRes').querySelectorAll('[data-guid]').forEach(el=>el.onchange=()=>{const id=el.dataset.guid;if(el.checked)groupMembers.set(id,found.find(x=>x.uid===id));else groupMembers.delete(id)})}catch(e){alert(e.message)}};
+$('#gCreate').onclick=async()=>{const name=$('#gName').value.trim(),members=[me.uid,...groupMembers.keys()];if(!name)return alert('গ্রুপের নাম দিন');if(members.length<3)return alert('নিজেসহ কমপক্ষে ৩ জন সদস্য নির্বাচন করুন');try{const ref=doc(collection(db,'conversations'));const data={type:'group',name,members,createdBy:me.uid,createdAt:Date.now(),lastAt:Date.now(),lastText:'গ্রুপ তৈরি হয়েছে',unread:{}};await setDoc(ref,data);$('#dGroup').close();chats=[{id:ref.id,...data},...chats];renderChats();openGroupChat({id:ref.id,...data})}catch(e){alert('গ্রুপ তৈরি হয়নি: '+e.message)}};
 /* contacts */
 function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.about||u.email||'')}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
 $('#nRes').onclick=e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();openChat(r.dataset.u)}};

@@ -40,6 +40,24 @@ service cloud.firestore {
             || request.auth.uid == get(/databases/$(database)/documents/calls/$(id)).data.to);
       }
     }
+    match /groupCalls/{id} {
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 3
+        && request.resource.data.members.size() <= 50;
+      allow read, update: if signedIn()
+        && request.auth.uid in resource.data.members;
+      match /sessions/{uid} {
+        function isGroupMember() {
+          return request.auth.uid in get(/databases/$(database)/documents/groupCalls/$(id)).data.members;
+        }
+        allow read, write: if signedIn() && isGroupMember();
+        match /{sub}/{docId} {
+          allow read, write: if signedIn() && isGroupMember();
+        }
+      }
+    }
     match /status/{sid} {
       allow read: if signedIn() && resource.data.expires > request.time.toMillis();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;

@@ -51,3 +51,8 @@ dialog>*{display:block;width:100%;margin-bottom:10px;text-align:left}dialog labe
 .auth-switch{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:.94rem}
 .auth-switch button{color:var(--p);font-weight:700;text-decoration:underline;min-height:36px;padding:0 4px}
 #authErr{width:100%;max-width:380px;overflow-wrap:anywhere}
+
+/* Clear, high-contrast audio/video call buttons */
+.bar .call-icon{width:42px;height:42px;min-width:42px;min-height:42px;display:grid;place-items:center;margin-left:3px;border-radius:50%;background:#fff;color:#0755C9;box-shadow:0 1px 4px #001b4433}
+.bar .call-icon:active{background:#dcecff;transform:scale(.96)}
+.bar .call-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

@@ -1,6 +1,6 @@
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
-import * as C from "./chat.js";import * as W from "./webrtc.js";import * as S from "./status.js";
+import * as C from "./chat.js";import * as W from "./webrtc.js";import * as G from "./groupcall.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";
 import {doc,collection,setDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const lnk=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 const av=(u,c='')=>u?.photo?`<img class="av ${c}" src="${esc(u.photo)}" alt="">`:`<span class="av ${c}">${esc((u?.name||'?')[0]).toUpperCase()}</span>`;
 const time=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const U={};let me,peer,conv={},msgs=[],replyTo=null,sel=null,chats=[],stats=[],hist=[],booted=false,ip,rec,chunks,tm,vt,inUnsub;
+const U={};let me,peer,activeGroup=null,callKind='direct',conv={},msgs=[],replyTo=null,sel=null,chats=[],stats=[],hist=[],booted=false,ip,rec,chunks,tm,vt,inUnsub;
 const other=c=>c.type==='group'?null:c.members.find(x=>x!==me.uid);
 async function user(uid){if(!U[uid]||Date.now()-U[uid]._t>6e4)U[uid]={...(await getUser(uid)),uid,_t:Date.now()};return U[uid]}
 const show=id=>['#auth','#main'].forEach(s=>$(s).classList.toggle('hide',s!==id));
@@ -33,7 +33,7 @@ addEventListener('pagehide',()=>C.presence(false));document.addEventListener('vi
 C.watchChats(async l=>{await Promise.all(l.filter(c=>c.type!=='group').map(c=>user(other(c))));chats=l;renderChats();notify(l)});
 S.watch(g=>{stats=g;renderStatus()});
 W.history(async h=>{await Promise.all(h.map(x=>user(x.from===me.uid?x.to:x.from)));hist=h;renderCalls()});
-W.listenIncoming(onIncoming)}
+W.listenIncoming(onIncoming);G.listenIncoming(onGroupIncoming)}
 const lastUn={};
 function notify(l){l.forEach(c=>{const n=c.unread?.[me.uid]||0;if(n>(lastUn[c.id]||0)&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(U[other(c)]?.name||'Jogajog',{body:c.lastText,icon:'assets/icons/icon-192.png'});lastUn[c.id]=n})}
 /* nav */
@@ -67,10 +67,10 @@ const go=()=>{clearTimeout(vt);if(i>=g.items.length){d.close();return}const s=g.
 b.innerHTML=(s.media?(s.media.type.startsWith('video/')?`<video src="${esc(s.media.url)}" autoplay playsinline controls></video>`:`<img src="${esc(s.media.url)}" alt="">`):'')+(s.text?`<div>${esc(s.text)}</div>`:'');vt=setTimeout(()=>{i++;go()},s.media?.type?.startsWith('video/')?15000:5000)};
 d.onclick=e=>{if(e.target.tagName==='VIDEO')return;i++;go()};d.onclose=()=>clearTimeout(vt);d.showModal();go()}
 /* chat */
-async function openChat(uid){peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');
+async function openChat(uid){activeGroup=null;peer=await user(uid);document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');
 $('#cName').textContent=peer.name||t('unknownUser');$('#cAv').innerHTML=av(peer);msgs=[];conv={};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';$('#cSub').textContent='';
 C.open(peer,{msgs:m=>{msgs=m;renderMsgs()},conv:c=>{conv=c;sub()},peer:p=>{peer={...peer,...p,uid};U[uid]={...peer,_t:Date.now()};sub()}})}
-function openGroupChat(group){if(!group)return;peer=null;document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice').classList.add('hide');$('#bVideo').classList.add('hide');$('#cName').textContent=group.name||'গ্রুপ';$('#cAv').innerHTML='<span class="av">👥</span>';$('#cSub').textContent=(group.members?.length||0)+' জন সদস্য';msgs=[];conv={members:group.members||[]};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';C.openGroup(group,{msgs:m=>{msgs=m;renderMsgs()},conv:data=>{conv=data;$('#cSub').textContent=(data.members?.length||group.members?.length||0)+' জন সদস্য'}})}
+function openGroupChat(group){if(!group)return;activeGroup=group;peer=null;document.body.classList.add('inchat');$('#empty').classList.add('hide');$('#chat').classList.remove('hide');$('#bVoice').classList.remove('hide');$('#bVideo').classList.remove('hide');$('#cName').textContent=group.name||'গ্রুপ';$('#cAv').innerHTML='<span class="av">👥</span>';$('#cSub').textContent=(group.members?.length||0)+' জন সদস্য';msgs=[];conv={members:group.members||[]};replyTo=null;$('#replyBar').classList.add('hide');$('#msgs').innerHTML='';C.openGroup(group,{msgs:m=>{msgs=m;renderMsgs()},conv:data=>{conv=data;$('#cSub').textContent=(data.members?.length||group.members?.length||0)+' জন সদস্য'}})}
 function sub(){if(!peer){$('#cSub').textContent=(conv.members?.length||0)+' জন সদস্য';return}const ty=conv.typing?.[peer.uid];let s='';if(ty&&Date.now()-ty<4000){s=t('typing');setTimeout(sub,4100)}else if(peer.online)s=t('online');else if(peer.lastSeen&&peer.privacy?.lastSeen!==false)s=t('lastSeen')+' '+new Date(peer.lastSeen).toLocaleString();$('#cSub').textContent=s}
 function renderMsgs(){const box=$('#msgs'),down=box.scrollHeight-box.scrollTop-box.clientHeight<120;
 box.innerHTML=msgs.map(m=>{const mine=m.from===me.uid;let b='';if(m.replyTo)b+=`<div class="quote">${esc(m.replyTo.text)}</div>`;
@@ -123,15 +123,17 @@ $('#dIn').addEventListener('close',ringStop);
 /* calls */
 const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},connected:startTimer,end:endUI};
 function startTimer(){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#kState').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
-function endUI(){clearInterval(tm);$('#call').classList.add('hide');$('#lv').srcObject=null;$('#rv').srcObject=null}
-function showCall(name,video){$('#call').classList.remove('hide');$('#call').classList.toggle('audio',!video);$('#kName').textContent=name;$('#kState').textContent=t('calling');$$('.kctl button').forEach(b=>b.classList.remove('off'))}
-async function call(video){try{showCall(peer.name||t('unknownUser'),video);await W.start(peer,video,ui)}catch(e){alert(e.message);endUI()}}
+function endUI(){clearInterval(tm);$('#call').classList.add('hide');$('#call').classList.remove('group');$('#rv').classList.remove('hide');$('#gRemote').innerHTML='';$('#lv').srcObject=null;$('#rv').srcObject=null}
+function showCall(name,video,group=false){$('#call').classList.remove('hide');$('#call').classList.toggle('audio',!video);$('#call').classList.toggle('group',group);$('#rv').classList.toggle('hide',group);$('#gRemote').innerHTML='';$('#kName').textContent=name;$('#kState').textContent=t('calling');$$('.kctl button').forEach(b=>b.classList.remove('off'))}
+const gUi={local:s=>{$('#lv').srcObject=s},remote:(uid,s)=>{let el=document.createElement(s.getVideoTracks().length?'video':'audio');el.autoplay=true;el.playsInline=true;el.srcObject=s;el.dataset.uid=uid;$('#gRemote').append(el);startTimer()},end:endUI};
+async function call(video){try{if(activeGroup){callKind='group';showCall(activeGroup.name||'গ্রুপ',video,true);await G.start(activeGroup,video,gUi)}else{callKind='direct';showCall(peer.name||t('unknownUser'),video);await W.start(peer,video,ui)}}catch(e){alert(e.message);endUI()}}
 $('#bVoice').onclick=()=>call(false);$('#bVideo').onclick=()=>call(true);
-$('#kEnd').onclick=()=>W.hangup();
-$('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',W.mute());$('#kCam').onclick=e=>e.currentTarget.classList.toggle('off',W.cam());$('#kFlip').onclick=()=>W.flip().catch(x=>alert(x.message));
+$('#kEnd').onclick=()=>callKind==='group'?G.hangup(gUi):W.hangup();
+$('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',callKind==='group'?G.mute():W.mute());$('#kCam').onclick=e=>e.currentTarget.classList.toggle('off',callKind==='group'?G.cam():W.cam());$('#kFlip').onclick=()=> (callKind==='group'?G.flip(gUi):W.flip()).catch(x=>alert(x.message));
 async function onIncoming(id,d){const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
 $('#inYes').onclick=async()=>{ringStop();$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
 $('#inNo').onclick=()=>{ringStop();$('#dIn').close();W.reject(id)}}
+async function onGroupIncoming(id,d){$('#inName').textContent=(d.groupName||'গ্রুপ')+(d.video?' 🎥':' 📞')+' · গ্রুপ কল';$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=G.watch(id,x=>{if(x.status==='ended'&&$('#dIn').open)$('#dIn').close()});$('#inYes').onclick=async()=>{ringStop();$('#dIn').close();callKind='group';showCall(d.groupName||'গ্রুপ',d.video,true);try{await G.answer(id,d,gUi)}catch(e){alert(e.message);endUI()}};$('#inNo').onclick=()=>{ringStop();$('#dIn').close();G.reject(id)}}
 /* group chat creation */
 const groupMembers=new Map();
 $('#bNewGroup').onclick=()=>{$('#dNew').close();groupMembers.clear();$('#gName').value='';$('#gSearch').value='';$('#gRes').innerHTML='';$('#dGroup').showModal()};

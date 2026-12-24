@@ -94,7 +94,7 @@ $('#bEmo').onclick=()=>$('#emo').classList.toggle('hide');$('#emo').onclick=e=>{
 $('#bLoc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{$('#in').value=`📍 https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;doSend()},e=>alert(e.message));
 $('#bMic').onclick=async()=>{if(rec){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());const f=new File(chunks,'voice.webm',{type:'audio/webm'});rec=null;$('#bMic').classList.remove('rec');doSend(f)};rec.start();$('#bMic').classList.add('rec')}catch(e){alert(e.message)}};
-/* Incoming-call ringtone: loops while the incoming-call dialog is open. */
+/* Original melodic call ringtone. Similar call-alert feel, not copied from another app. */
 let ringTimer=null,ringCtx=null;
 function ringStop(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
 function ringStart(){
@@ -102,20 +102,24 @@ function ringStart(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{
   ringCtx ||= new AC();
-  const beep=()=>{
+  const playPhrase=()=>{
    if(!ringCtx||ringCtx.state!=='running')return;
    const now=ringCtx.currentTime;
-   [0,0.24].forEach(offset=>{
-    const osc=ringCtx.createOscillator(),gain=ringCtx.createGain();
-    osc.type='sine';osc.frequency.value=880;
-    gain.gain.setValueAtTime(0.0001,now+offset);
-    gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.19);
-    osc.connect(gain);gain.connect(ringCtx.destination);
-    osc.start(now+offset);osc.stop(now+offset+0.2);
+   // A warm, rising four-note chime with a short answering phrase.
+   const notes=[659.25,783.99,987.77,783.99,659.25,783.99,987.77,1174.66];
+   notes.forEach((freq,i)=>{
+    const t=now+i*0.19,osc=ringCtx.createOscillator(),harm=ringCtx.createOscillator(),gain=ringCtx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(freq,t);
+    harm.type='sine';harm.frequency.setValueAtTime(freq*2.01,t);
+    const volume=(i===3||i===7)?0.075:0.11;
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(volume,t+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+    osc.connect(gain);harm.connect(gain);gain.connect(ringCtx.destination);
+    osc.start(t);harm.start(t);osc.stop(t+0.19);harm.stop(t+0.19);
    });
   };
-  ringCtx.resume().then(()=>{beep();ringTimer=setInterval(beep,1700)}).catch(()=>{});
+  ringCtx.resume().then(()=>{playPhrase();ringTimer=setInterval(playPhrase,2600)}).catch(()=>{});
  }catch(e){console.warn('Ringtone unavailable',e)}
 }
 document.addEventListener('pointerdown',()=>{if(ringCtx?.state==='suspended')ringCtx.resume().then(()=>{if($('#dIn').open&&!ringTimer)ringStart()}).catch(()=>{})});

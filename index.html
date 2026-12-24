@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0755C9"><title>Jogajog – যোগাযোগ</title><link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
-<div id="splash"><img src="assets/logo/logo.png" alt="Jogajog"><b>যোগাযোগ</b></div>
+<div id="splash"><div class="brand-mark" aria-label="Jogajog chat logo"><span>J</span><i>•••</i><b>☎</b></div><strong>Jogajog</strong><small>সহজে কথা বলুন, কাছে থাকুন</small></div>
 <section id="auth" class="screen hide">
 <select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select>
 <img class="logo" src="assets/logo/logo.png" alt="Jogajog"><h1 data-i="welcome"></h1>
@@ -25,7 +25,7 @@
 <nav class="tabs"><button data-tab="chats" class="on" data-i="chats"></button><button data-tab="status" data-i="status"></button><button data-tab="calls" data-i="calls"></button></nav>
 <div id="chats" class="tab list on"></div><div id="status" class="tab list"></div><div id="calls" class="tab list"></div>
 <button id="fab" class="fab" data-t="chats" aria-label="New">✎</button></aside>
-<main id="pane"><div id="empty"><img src="assets/logo/logo.png" alt=""><p data-i="tag"></p></div>
+<main id="pane"><div id="empty"><div class="brand-mark empty-mark" aria-hidden="true"><span>J</span><i>•••</i><b>☎</b></div><p data-i="tag"></p></div>
 <div id="chat" class="hide"><header class="bar"><button id="back" aria-label="Back">←</button><span id="cAv"></span><div class="mid"><b id="cName"></b><small id="cSub"></small></div><button id="bVoice" aria-label="Audio call" title="Audio call">📞</button><button id="bVideo" aria-label="Video call" title="Video call">🎥</button></header>
 <div id="msgs"></div><div id="replyBar" class="hide"><span id="replyTxt"></span><button id="replyX">✕</button></div><div id="emo" class="hide"></div>
 <footer class="comp"><button id="bEmo" aria-label="Emoji" title="Emoji">😊</button><button id="bAtt" aria-label="Attach image or file" title="Attach image or file">📎</button><button id="bLoc" aria-label="Share location" title="Share location">📍</button><button id="bMic" aria-label="Record voice message" title="Record voice message">🎙️</button><input id="in" data-p="message" autocomplete="off"><button id="bSend" class="send" aria-label="Send">➤</button></footer>

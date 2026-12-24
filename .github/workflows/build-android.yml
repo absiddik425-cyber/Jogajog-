@@ -36,6 +36,24 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Add camera and microphone permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "    <application"
+          permissions = [
+              '    <uses-permission android:name="android.permission.CAMERA" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+          ]
+          for item in permissions:
+              if item not in s:
+                  s = s.replace(marker, item + "\\n" + marker, 1)
+          p.write_text(s)
+          PY
+
       - name: Sync web app to Android
         run: npx cap sync android
 

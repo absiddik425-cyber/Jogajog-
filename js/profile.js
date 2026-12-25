@@ -2,8 +2,8 @@ import {auth,db} from "./firebase.js";
 import {doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {uploadMedia} from "./cloudinary.js";
 const $=s=>document.querySelector(s),page=$("#profilePage"),home=$("#homeContent"),dlg=$("#editProfileDialog");
-const fields=["fullName","birthDate","country","region","district","city","area","homeNumber","phone","emailContact","favoriteSongs","favoriteArtists","favoriteVideos","favoriteGames","favoriteSports","education","profession","hobbies","interests","aboutMe"];
-const labels={fullName:"পুরো নাম",birthDate:"জন্মতারিখ",country:"দেশ",region:"রিজন / বিভাগ",district:"জেলা",city:"শহর",area:"এলাকা",homeNumber:"বাসা / বাড়ির নম্বর",phone:"ফোন নম্বর",emailContact:"যোগাযোগের ইমেইল",favoriteSongs:"পছন্দের গান",favoriteArtists:"প্রিয় শিল্পী",favoriteVideos:"পছন্দের ভিডিও",favoriteGames:"পছন্দের ভিডিও গেম",favoriteSports:"পছন্দের খেলাধুলা",education:"পড়াশোনা",profession:"পেশা",hobbies:"শখ",interests:"অন্যান্য পছন্দ ও আগ্রহ",aboutMe:"নিজের সম্পর্কে"};
+const fields=["fullName","birthDate","country","region","religion","district","city","area","homeNumber","phone","emailContact","favoriteSongs","favoriteArtists","favoriteVideos","favoriteGames","favoriteSports","education","profession","hobbies","interests","aboutMe"];
+const labels={fullName:"পুরো নাম",birthDate:"জন্মতারিখ",country:"দেশ",region:"রিজন / বিভাগ",religion:"ধর্ম (ঐচ্ছিক)",district:"জেলা",city:"শহর",area:"এলাকা",homeNumber:"বাসা / বাড়ির নম্বর",phone:"ফোন নম্বর",emailContact:"যোগাযোগের ইমেইল",favoriteSongs:"পছন্দের গান",favoriteArtists:"প্রিয় শিল্পী",favoriteVideos:"পছন্দের ভিডিও",favoriteGames:"পছন্দের ভিডিও গেম",favoriteSports:"পছন্দের খেলাধুলা",education:"পড়াশোনা",profession:"পেশা",hobbies:"শখ",interests:"অন্যান্য পছন্দ ও আগ্রহ",aboutMe:"নিজের সম্পর্কে"};
 let currentProfile={},privateProfile={};
 function showPage(){home.hidden=true;page.hidden=false;loadProfile()}
 function put(id,value){const el=$("#"+id);if(el)el.value=value||""}

@@ -17,14 +17,14 @@ style.textContent = `
 .auth-close{float:right;background:#e9f3ec;color:#087a43;font-size:22px;width:38px;height:38px;padding:0}
 #authStatus{font-size:13px;color:#087a43;margin-top:14px;min-height:18px;line-height:1.5}
 `;
-style.textContent += `.auth-brand{display:flex;align-items:center;gap:10px;color:#087a43}.auth-brand>span:last-child{display:flex;flex-direction:column;line-height:1.1}.auth-brand b{font-size:17px;letter-spacing:1px}.auth-brand small{font-size:12px;color:#68796e}.auth-mark{width:43px;height:43px;border-radius:14px 14px 14px 4px;background:linear-gradient(145deg,#0b9957,#066638);border-bottom:5px solid #e53935;color:white;display:grid;place-items:center;font-size:26px;font-weight:700}`;
+style.textContent += `.auth-brand{display:flex;align-items:center;gap:12px;color:#087a43}.auth-brand>span:last-child{display:flex;flex-direction:column;line-height:1.1}.auth-brand b{font-size:22px;letter-spacing:0}.auth-brand small{font-size:12px;color:#68796e;font-weight:700}.auth-brand small strong{color:#e53935;font-size:10px}.auth-symbol{width:48px;height:42px;position:relative;display:block;flex:0 0 48px}.auth-symbol:before,.auth-symbol:after{content:"";position:absolute;top:5px;width:24px;height:27px;border-radius:17px 17px 14px 14px}.auth-symbol:before{left:3px;background:#e51d25;transform:rotate(-12deg)}.auth-symbol:after{right:3px;background:#07863e;transform:rotate(12deg)}.auth-symbol i,.auth-symbol b{position:absolute;z-index:1;top:0;width:12px;height:12px;border-radius:50%}.auth-symbol i{left:9px;background:#e51d25}.auth-symbol b{right:9px;background:#07863e}.auth-symbol em{position:absolute;z-index:2;left:10px;top:17px;width:29px;height:20px;border-radius:12px;background:#fff;box-shadow:0 1px 4px #102b1a30;display:flex;align-items:center;justify-content:center;gap:3px}.auth-symbol s{width:4px;height:4px;border-radius:50%;background:#087a43}`;
 document.head.append(style);
 
 const dialog=document.createElement("dialog");
 dialog.id="authDialog";
 dialog.innerHTML=`<div class="auth-wrap">
 <button type="button" class="auth-close" id="authClose">×</button>
-<div class="auth-brand"><span class="auth-mark">জ</span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
+<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG <strong>SOCIAL</strong></small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>

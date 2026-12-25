@@ -87,3 +87,6 @@ dialog{border-radius:20px}
  .compose-actions button:first-child{color:#07863e}
  .primary,.user-actions .circle#authOpen{background:linear-gradient(100deg,#07863e,#05652f)}
 }
+
+/* Final reference layout spacing */
+.brand-symbol{isolation:isolate}.auth-symbol{isolation:isolate}

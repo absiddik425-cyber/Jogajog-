@@ -55,7 +55,7 @@ async function publishStory(file){
  }catch(e){toast("স্টোরি প্রকাশ হয়নি: "+(e.code||e.message))}
  finally{$("#storyInput").value=""}
 }
-function viewStory(st){
+async function viewStory(st){
  const d=$("#storyViewer"),c=$("#storyViewerContent");if(!d||!c)return;
  const media=st.mediaType?.startsWith("video/")?'<video controls autoplay playsinline src="'+safe(st.mediaUrl)+'"></video>':'<img alt="স্টোরি" src="'+safe(st.mediaUrl)+'">';
  const profile=await publicProfile(st.uid);const photo=st.authorPhoto||profile.photo||"";c.innerHTML='<div class="story-viewer-meta">'+avatarMarkup(photo,st.authorName,38)+'<b>'+safe(st.authorName||"ব্যবহারকারী")+'</b> · ২৪ ঘণ্টার স্টোরি</div>'+media;d.showModal();

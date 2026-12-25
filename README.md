@@ -1,27 +1,15 @@
-# Jogajog (যোগাযোগ)
-WhatsApp-inspired chat and calling PWA. Vanilla HTML/CSS/JS (ES modules), Firebase (Auth, Firestore, Storage), WebRTC. English + বাংলা.
+# JOGAJOG যোগাযোগ — Second App
 
-## 1. Firebase setup
-1. Create a project at https://console.firebase.google.com and add a **Web app**.
-2. Paste its config into `js/config.js` (no secrets are stored here; Firebase web config is public by design, access is enforced by the rules).
-3. Authentication > Sign-in method > enable **Phone**. Add test numbers while developing. Authentication > Settings > Authorized domains: add `localhost` and your hosting domain.
-4. Create **Firestore** and **Storage**.
-5. Deploy rules: `npm i -g firebase-tools && firebase login && firebase use --add && firebase deploy --only firestore:rules,storage`
-6. Calls need a TURN server on strict networks: add one to `ICE` in `js/config.js`.
+This branch is the independent second Android app line.
 
-## 2. Run locally
-Camera, microphone and service workers need `localhost` or HTTPS:
-`npx serve .` (or `python3 -m http.server 8080`) then open http://localhost:8080
+## Separation from the original app
+- Original app remains on `main` and is not modified by this branch.
+- Android application ID: `com.absiddik425.jogajog.social`
+- Display name: `JOGAJOG যোগাযোগ`
+- This branch produces a separate Android APK artifact: `Jogajog-social-v2-debug-apk`.
 
-## 3. Deploy
-`firebase deploy --only hosting` (uses `firebase.json`; serves the project root over HTTPS). Any static HTTPS host also works.
-On Android Chrome: menu > Install app (or the Install button in Settings).
+## Backend setup still required
+Before distributing or using this second app with real accounts, create a separate Firebase project for it and replace the Firebase web configuration in `js/config.js`. Then enable the required Authentication providers, Firestore, and Storage, and publish the second app's own security rules. Do not reuse the original app's Firebase project if the two apps must have separate accounts and data.
 
-## Structure
-`index.html`, `manifest.json`, `service-worker.js`, `offline.html`, `css/` (style, responsive), `js/` (app, auth, chat, webrtc, status, language, firebase, config), `firebase/` (rules), `assets/`.
-
-## Data model
-`users`, `conversations/{uidA_uidB}` (+ `messages` subcollection), `calls` (+ candidate subcollections; also serves as call history), `status`.
-
-## Known limitations (not implemented)
-Group chat, message forwarding, block/report, speaker toggle, status audience privacy (all signed-in users can see statuses), push notifications when the app is closed (FCM needs a Cloud Function), "delivered" ticks (only sent/seen), end-to-end encryption (NOT implemented; protection is transport encryption plus security rules), server-side presence (online state is best-effort), message timestamps are client-set. Signed-in users can look up other users by phone number.
+## Build
+GitHub Actions builds this branch on each push. The APK artifact is named `Jogajog-social-v2-debug-apk`.

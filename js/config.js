@@ -7,6 +7,6 @@ export const firebaseConfig={
   storageBucket:"jogajog-social-b54fe.firebasestorage.app",
   messagingSenderId:"578479780651",
   appId:"1:578479780651:web:408cd0b2fa6ed04eee0b6e",
-  measurementId:"G-PWJQDEBQFT"
+  measurementId:"G-WWL40E164Z"
 };
 export const ICE=[{urls:"stun:stun.l.google.com:19302"}];

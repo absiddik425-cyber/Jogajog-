@@ -1,12 +1,11 @@
-// Firebase web-app configuration
+// Configure ONLY the separate JOGAJOG Social Firebase project here.
+// Do not paste the original JOGAJOG Messenger project's credentials.
 export const firebaseConfig={
-  apiKey:"AIzaSyCLsiNG3L9DZAtfQx835T81R26phSL833I",
-  authDomain:"jogajog-apss-f3f52.firebaseapp.com",
-  projectId:"jogajog-apss-f3f52",
-  storageBucket:"jogajog-apss-f3f52.firebasestorage.app",
-  messagingSenderId:"1060264707737",
-  appId:"1:1060264707737:web:861428f5b6b4edf3dc5a08",
-  measurementId:"G-61WVHVBZKT"
+  apiKey:"ADD_JOGAJOG_SOCIAL_API_KEY",
+  authDomain:"ADD_JOGAJOG_SOCIAL_PROJECT.firebaseapp.com",
+  projectId:"ADD_JOGAJOG_SOCIAL_PROJECT_ID",
+  storageBucket:"ADD_JOGAJOG_SOCIAL_PROJECT.appspot.com",
+  messagingSenderId:"ADD_JOGAJOG_SOCIAL_SENDER_ID",
+  appId:"ADD_JOGAJOG_SOCIAL_APP_ID"
 };
-// STUN works for many networks; add a TURN server for reliable calls behind strict NATs.
-export const ICE=[{urls:"stun:stun.l.google.com:19302"}/*,{urls:"turn:YOUR_TURN",username:"u",credential:"p"}*/];
+export const ICE=[{urls:"stun:stun.l.google.com:19302"}];

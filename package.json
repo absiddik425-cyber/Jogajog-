@@ -1,8 +1,8 @@
 {
-  "name": "jogajog",
+  "name": "jogajog-social",
   "version": "1.0.0",
   "private": true,
-  "description": "Jogajog - যোগাযোগ Android app",
+  "description": "JOGAJOG যোগাযোগ - independent second Android app",
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android",

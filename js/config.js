@@ -1,11 +1,12 @@
 // Configure ONLY the separate JOGAJOG Social Firebase project here.
 // Do not paste the original JOGAJOG Messenger project's credentials.
 export const firebaseConfig={
-  apiKey:"ADD_JOGAJOG_SOCIAL_API_KEY",
-  authDomain:"ADD_JOGAJOG_SOCIAL_PROJECT.firebaseapp.com",
-  projectId:"ADD_JOGAJOG_SOCIAL_PROJECT_ID",
-  storageBucket:"ADD_JOGAJOG_SOCIAL_PROJECT.appspot.com",
-  messagingSenderId:"ADD_JOGAJOG_SOCIAL_SENDER_ID",
-  appId:"ADD_JOGAJOG_SOCIAL_APP_ID"
+  apiKey:"AIzaSyC27JL9UhqU9c2ZwLtL0hI8lc3EZTCPtMk",
+  authDomain:"jogajog-social-b54fe.firebaseapp.com",
+  projectId:"jogajog-social-b54fe",
+  storageBucket:"jogajog-social-b54fe.firebasestorage.app",
+  messagingSenderId:"578479780651",
+  appId:"1:578479780651:web:408cd0b2fa6ed04eee0b6e",
+  measurementId:"G-PWJQDEBQFT"
 };
 export const ICE=[{urls:"stun:stun.l.google.com:19302"}];

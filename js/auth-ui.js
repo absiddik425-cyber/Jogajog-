@@ -55,10 +55,6 @@ function setMode(next){
  intro.textContent=mode==="signup"?"নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।":"আপনার অ্যাকাউন্টে প্রবেশ করুন।";
  status.textContent="";
 }
-open?.addEventListener("click",()=>{
- if(auth.currentUser){status.textContent="আপনি ইতিমধ্যে লগইন করেছেন।";dialog.showModal();return}
- setMode("login");dialog.showModal();
-});
 dialog.querySelector("#authClose").addEventListener("click",()=>dialog.close());
 toggle.addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));
 

@@ -18,16 +18,20 @@ service cloud.firestore {
         && (!('photo' in request.resource.data) || request.resource.data.photo is string);
     }
 
+    // Private user account and personal data: owner only.
     match /users/{uid} {
-      // Public directory/profile fields only. Email and personal About details are stored privately.
-      allow get, list: if signedIn();
-      allow create: if isOwner(uid) && validPublicProfile();
-      allow update: if isOwner(uid) && validPublicProfile();
+      allow read, create, update: if isOwner(uid);
       allow delete: if false;
-
       match /private/{docId} {
         allow read, create, update, delete: if isOwner(uid);
       }
+    }
+
+    // Searchable public directory contains only name, short bio and avatar URL.
+    match /userDirectory/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) && validPublicProfile();
+      allow delete: if false;
     }
 
     match /posts/{postId} {

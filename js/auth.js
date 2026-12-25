@@ -20,13 +20,17 @@ export async function getUser(uid){
   await updateDoc(doc(db,'users',uid),{email:deleteField(),updatedAt:serverTimestamp()});
   delete data.email;
  }
+ const publicData={name:data.name||auth.currentUser?.displayName||'ব্যবহারকারী',nameLower:(data.nameLower||data.name||auth.currentUser?.displayName||'ব্যবহারকারী').toLocaleLowerCase(),about:data.about||'',...(data.photo?{photo:data.photo}:{}),updatedAt:serverTimestamp()};
+ await setDoc(doc(db,'userDirectory',uid),publicData,{merge:true});
  return {uid,...data};
 }
 export async function saveProfile({name,about,file}){
  const u=auth.currentUser;if(!u)throw new Error('লগইন করুন');
  let photo;
  if(file){const uploaded=await uploadMedia(file,{uid:u.uid,kind:'avatar'});photo=uploaded.secure_url}
- await setDoc(doc(db,'users',u.uid),{name,nameLower:name.trim().toLocaleLowerCase(),about:about||'',...(photo&&{photo}),updatedAt:serverTimestamp()},{merge:true});
+ const publicData={name,nameLower:name.trim().toLocaleLowerCase(),about:about||'',...(photo&&{photo}),updatedAt:serverTimestamp()};
+ await setDoc(doc(db,'users',u.uid),publicData,{merge:true});
+ await setDoc(doc(db,'userDirectory',u.uid),publicData,{merge:true});
  await setDoc(doc(db,'users',u.uid,'private','account'),{email:u.email||'',updatedAt:serverTimestamp()},{merge:true});
 }
 export const logout=()=>signOut(auth);

@@ -1,6 +1,6 @@
 {
-  "appId": "com.absiddik425.jogajog",
-  "appName": "Jogajog",
+  "appId": "com.absiddik425.jogajog.social",
+  "appName": "JOGAJOG যোগাযোগ",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {

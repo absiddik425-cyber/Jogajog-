@@ -37,7 +37,7 @@ service cloud.firestore {
     match /posts/{postId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','authorName','text','mediaUrl','mediaType','likes','commentsCount','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','authorName','text','mediaUrl','mediaType','bgColor','likes','commentsCount','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.authorName is string
         && request.resource.data.authorName.size() <= 80
@@ -45,6 +45,8 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 5000
         && request.resource.data.mediaUrl is string
         && request.resource.data.mediaType is string
+        && request.resource.data.bgColor is string
+        && request.resource.data.bgColor.size() <= 100
         && request.resource.data.createdAt is timestamp
         && request.resource.data.likes is list
         && request.resource.data.likes.size() == 0
@@ -75,6 +77,23 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp;
         allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
       }
+    }
+
+    match /stories/{storyId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','authorName','mediaUrl','mediaType','createdAt','expiresAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaType is string
+        && (request.resource.data.mediaType.matches('image/.*') || request.resource.data.mediaType.matches('video/.*'))
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(25, 'h');
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /{document=**} {

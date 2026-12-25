@@ -9,12 +9,12 @@
 </head>
 <body>
 <header class="topbar">
- <a class="brand" href="#" aria-label="JOGAJOG Home"><span class="brand-mark">জ</span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></a>
+ <a class="brand" href="#" aria-label="JOGAJOG Home"><span class="brand-mark" aria-hidden="true"><span>জ</span><i></i></span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></a>
  <label class="search"><span>⌕</span><input id="searchInput" placeholder="যোগাযোগে খুঁজুন"></label>
  <nav class="top-actions"><button data-page="home" class="nav-icon active" aria-label="হোম">⌂</button><button data-page="friends" class="nav-icon" aria-label="বন্ধু">♧</button><button data-page="videos" class="nav-icon" aria-label="ভিডিও">▷</button><button data-page="groups" class="nav-icon" aria-label="গ্রুপ">♧</button></nav>
  <div class="user-actions"><select id="languageSelect" class="language-select" aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option></select><button id="authOpen" class="circle" aria-label="অ্যাকাউন্ট">লগইন</button><button id="createTop" class="primary small">＋ তৈরি করুন</button><button class="circle" data-toast="মেসেজিং সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="মেসেজ">✉</button><button class="circle" data-toast="নোটিফিকেশন সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="নোটিফিকেশন">♧</button><button class="avatar">আ</button></div>
 </header>
-<div class="demo-notice" id="demoNotice">প্রাথমিক ইন্টারফেস চালু আছে — অ্যাকাউন্ট, পোস্ট সংরক্ষণ ও অনলাইন সেবা চালু করতে নতুন JOGAJOG Social Firebase সংযোগ প্রয়োজন।</div>
+
 <div class="layout">
 <aside class="left-sidebar">
  <div class="profile-short"><div class="avatar big">আ</div><b>আমার প্রোফাইল</b><small>প্রোফাইল সেটআপ</small></div>
@@ -45,9 +45,7 @@
   <div class="compose-actions"><button id="photoBtn">▧ ছবি/ভিডিও</button><button data-toast="লাইভ ফিচার পরবর্তী ধাপে যুক্ত হবে">◉ লাইভ</button><button data-toast="অনুভূতি ফিচার পরবর্তী ধাপে যুক্ত হবে">☺ অনুভূতি</button></div>
  </section>
  <div class="feed-heading"><h2 id="feedTitle">আপনার নিউজ ফিড</h2><button data-toast="ফিড সাজানোর অপশন পরবর্তী ধাপে যুক্ত হবে">☷ ফিল্টার</button></div>
- <section id="posts">
-  <article class="post card sample-post"><div class="post-head"><div class="avatar">জ</div><div class="post-author"><b>JOGAJOG কমিউনিটি</b><small>স্বাগতম · পরিচিত হোন নতুন মানুষের সঙ্গে</small></div><button class="more" data-toast="পোস্ট অপশন পরবর্তী ধাপে যুক্ত হবে">•••</button></div><p>স্বাগতম JOGAJOG যোগাযোগে! এখানে বন্ধুদের সঙ্গে যুক্ত থাকুন, আপনার মুহূর্ত শেয়ার করুন এবং নতুন কমিউনিটি খুঁজে নিন। 🇧🇩</p><div class="welcome-art"><span>জ</span><div><b>JOGAJOG</b><small>যোগাযোগ · একসাথে এগিয়ে চলি</small></div></div><div class="post-stats"><span>♡ ১২</span><span>৩টি মন্তব্য</span></div><div class="post-actions"><button class="like-btn">♡ লাইক</button><button data-toast="কমেন্ট ফিচার অনলাইন ডেটাবেস যুক্ত হলে চালু হবে">▢ মন্তব্য</button><button data-toast="শেয়ার ফিচার পরবর্তী ধাপে যুক্ত হবে">↗ শেয়ার</button></div></article>
- </section>
+ <section id="posts" aria-live="polite"></section>
 </main>
 <aside class="right-sidebar">
  <section class="right-card"><h3>আপনার শর্টকাট</h3><button data-page="groups">▦ <span>গ্রুপ</span></button><button data-page="market">🛍 <span>মার্কেটপ্লেস</span></button><button data-page="events">▣ <span>ইভেন্ট</span></button></section>

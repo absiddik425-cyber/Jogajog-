@@ -4,65 +4,77 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    function validUserProfile() {
-      return request.resource.data.keys().hasOnly(['name','nameLower','about','email','photo','updatedAt'])
+    function validPublicProfile() {
+      return request.resource.data.keys().hasOnly(['name','nameLower','about','photo','updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
         && request.resource.data.nameLower is string
+        && request.resource.data.nameLower.size() > 0
         && request.resource.data.nameLower.size() <= 80
         && request.resource.data.about is string
         && request.resource.data.about.size() <= 500
-        && request.resource.data.email is string
-        && request.resource.data.email == request.auth.token.email
         && request.resource.data.updatedAt is timestamp
         && (!('photo' in request.resource.data) || request.resource.data.photo is string);
     }
 
     match /users/{uid} {
-      allow read: if signedIn();
-      allow create: if isOwner(uid) && validUserProfile();
-      allow update: if isOwner(uid) && validUserProfile()
-        && request.resource.data.email == resource.data.email;
+      // Public directory/profile fields only. Email and personal About details are stored privately.
+      allow get, list: if signedIn();
+      allow create: if isOwner(uid) && validPublicProfile();
+      allow update: if isOwner(uid) && validPublicProfile();
       allow delete: if false;
+
       match /private/{docId} {
-        allow read, write: if isOwner(uid);
+        allow read, create, update, delete: if isOwner(uid);
       }
     }
 
     match /posts/{postId} {
       allow read: if signedIn();
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','authorName','text','mediaUrl','mediaType','likes','commentsCount','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 5000
         && request.resource.data.mediaUrl is string
         && request.resource.data.mediaType is string
         && request.resource.data.createdAt is timestamp
         && request.resource.data.likes is list
+        && request.resource.data.likes.size() == 0
         && request.resource.data.commentsCount == 0;
       allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+
       match /likes/{userId} {
         allow read: if signedIn();
-        allow create: if signedIn() && request.auth.uid == userId
-          && request.resource.data.uid == request.auth.uid;
-        allow delete: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
         allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == userId;
       }
+
       match /comments/{commentId} {
         allow read: if signedIn();
         allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid','authorName','text','createdAt'])
           && request.resource.data.uid == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 80
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
-          && request.resource.data.authorName is string
           && request.resource.data.createdAt is timestamp;
         allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
       }
     }
 
-    match /{document=**} { allow read, write: if false; }
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

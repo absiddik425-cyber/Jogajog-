@@ -1,43 +1,64 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0755C9"><title>Jogajog – যোগাযোগ</title><link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
-<div id="splash"><img src="assets/logo/logo.png" alt="Jogajog"><b>যোগাযোগ</b></div>
-<section id="auth" class="screen hide">
-<select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select>
-<img class="logo" src="assets/logo/logo.png" alt="Jogajog"><h1 data-i="welcome"></h1>
-<div id="s-login" class="auth-form">
-<p data-i="loginHint"></p>
-<input id="loginContact" type="email" autocomplete="username" placeholder="Email Address" required>
-<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required>
-<button id="loginBtn" class="btn" data-i="login"></button>
-<p class="auth-switch"><span data-i="noAccount"></span> <button id="showSignup" type="button" data-i="signup"></button></p>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087a43"><meta name="description" content="JOGAJOG যোগাযোগ — মানুষের সঙ্গে যুক্ত থাকুন">
+<title>JOGAJOG যোগাযোগ</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="#" aria-label="JOGAJOG Home"><span class="brand-mark">জ</span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></a>
+ <label class="search"><span>⌕</span><input id="searchInput" placeholder="যোগাযোগে খুঁজুন"></label>
+ <nav class="top-actions"><button data-page="home" class="nav-icon active" aria-label="হোম">⌂</button><button data-page="friends" class="nav-icon" aria-label="বন্ধু">♧</button><button data-page="videos" class="nav-icon" aria-label="ভিডিও">▷</button><button data-page="groups" class="nav-icon" aria-label="গ্রুপ">♧</button></nav>
+ <div class="user-actions"><button id="createTop" class="primary small">＋ তৈরি করুন</button><button class="circle" data-toast="মেসেজিং সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="মেসেজ">✉</button><button class="circle" data-toast="নোটিফিকেশন সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="নোটিফিকেশন">♧</button><button class="avatar">আ</button></div>
+</header>
+<div class="demo-notice" id="demoNotice">প্রাথমিক ইন্টারফেস চালু আছে — অ্যাকাউন্ট, পোস্ট সংরক্ষণ ও অনলাইন সেবা চালু করতে নতুন JOGAJOG Social Firebase সংযোগ প্রয়োজন।</div>
+<div class="layout">
+<aside class="left-sidebar">
+ <div class="profile-short"><div class="avatar big">আ</div><b>আমার প্রোফাইল</b><small>প্রোফাইল সেটআপ</small></div>
+ <button class="side-link selected" data-page="home">⌂ <span>নিউজ ফিড</span></button>
+ <button class="side-link" data-page="friends">♧ <span>বন্ধু খুঁজুন</span></button>
+ <button class="side-link" data-page="videos">▷ <span>রিলস ও ভিডিও</span></button>
+ <button class="side-link" data-page="groups">▦ <span>গ্রুপ</span></button>
+ <button class="side-link" data-page="pages">▣ <span>পেজ</span></button>
+ <button class="side-link" data-page="market">🛍 <span>মার্কেটপ্লেস</span></button>
+ <button class="side-link" data-page="events">▣ <span>ইভেন্ট</span></button>
+ <button class="side-link" data-toast="লাইভ সম্প্রচার পরবর্তী ধাপে যুক্ত হবে">◉ <span>লাইভ</span></button>
+ <button class="side-link" data-toast="সেটিংস পরবর্তী ধাপে যুক্ত হবে">⚙ <span>সেটিংস</span></button>
+ <div class="sidebar-foot">JOGAJOG যোগাযোগ · সামাজিক যোগাযোগের নতুন ঠিকানা</div>
+</aside>
+<main class="feed-column">
+ <section class="stories card">
+  <div class="section-heading"><h2>স্টোরি</h2><span>সব দেখুন</span></div>
+  <div class="story-row">
+   <button class="story create-story" id="addStory"><span class="story-photo plus">＋</span><b>স্টোরি তৈরি</b></button>
+   <button class="story" data-toast="স্টোরি দেখার ফিচার শিগগিরই যুক্ত হবে"><span class="story-photo s1">র</span><b>রহিম</b></button>
+   <button class="story" data-toast="স্টোরি দেখার ফিচার শিগগিরই যুক্ত হবে"><span class="story-photo s2">স</span><b>সুমাইয়া</b></button>
+   <button class="story" data-toast="স্টোরি দেখার ফিচার শিগগিরই যুক্ত হবে"><span class="story-photo s3">ম</span><b>মাহি</b></button>
+   <button class="story" data-toast="স্টোরি দেখার ফিচার শিগগিরই যুক্ত হবে"><span class="story-photo s4">আ</span><b>আরিফ</b></button>
+  </div>
+ </section>
+ <section class="composer card">
+  <div class="compose-top"><div class="avatar">আ</div><button id="openComposer" class="fake-input">আপনার মনে কী চলছে?</button></div>
+  <div class="compose-actions"><button id="photoBtn">▧ ছবি/ভিডিও</button><button data-toast="লাইভ ফিচার পরবর্তী ধাপে যুক্ত হবে">◉ লাইভ</button><button data-toast="অনুভূতি ফিচার পরবর্তী ধাপে যুক্ত হবে">☺ অনুভূতি</button></div>
+ </section>
+ <div class="feed-heading"><h2 id="feedTitle">আপনার নিউজ ফিড</h2><button data-toast="ফিড সাজানোর অপশন পরবর্তী ধাপে যুক্ত হবে">☷ ফিল্টার</button></div>
+ <section id="posts">
+  <article class="post card sample-post"><div class="post-head"><div class="avatar">জ</div><div class="post-author"><b>JOGAJOG কমিউনিটি</b><small>স্বাগতম · পরিচিত হোন নতুন মানুষের সঙ্গে</small></div><button class="more" data-toast="পোস্ট অপশন পরবর্তী ধাপে যুক্ত হবে">•••</button></div><p>স্বাগতম JOGAJOG যোগাযোগে! এখানে বন্ধুদের সঙ্গে যুক্ত থাকুন, আপনার মুহূর্ত শেয়ার করুন এবং নতুন কমিউনিটি খুঁজে নিন। 🇧🇩</p><div class="welcome-art"><span>জ</span><div><b>JOGAJOG</b><small>যোগাযোগ · একসাথে এগিয়ে চলি</small></div></div><div class="post-stats"><span>♡ ১২</span><span>৩টি মন্তব্য</span></div><div class="post-actions"><button class="like-btn">♡ লাইক</button><button data-toast="কমেন্ট ফিচার অনলাইন ডেটাবেস যুক্ত হলে চালু হবে">▢ মন্তব্য</button><button data-toast="শেয়ার ফিচার পরবর্তী ধাপে যুক্ত হবে">↗ শেয়ার</button></div></article>
+ </section>
+</main>
+<aside class="right-sidebar">
+ <section class="right-card"><h3>আপনার শর্টকাট</h3><button data-page="groups">▦ <span>গ্রুপ</span></button><button data-page="market">🛍 <span>মার্কেটপ্লেস</span></button><button data-page="events">▣ <span>ইভেন্ট</span></button></section>
+ <section class="right-card"><h3>ট্রেন্ডিং</h3><p class="muted">জনপ্রিয় বিষয় ও হ্যাশট্যাগ এখানে দেখা যাবে।</p></section>
+ <section class="right-card"><h3>জরুরি তথ্য</h3><p class="muted">বিজ্ঞাপন ও পেজ ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></section>
+ <footer class="right-foot">গোপনীয়তা · শর্তাবলি · সহায়তা<br>© 2026 JOGAJOG</footer>
+</aside>
 </div>
-<div id="s-signup" class="auth-form hide">
-<p data-i="signupHint"></p>
-<input id="signupName" type="text" autocomplete="name" placeholder="Full name">
-<input id="signupContact" type="email" autocomplete="username" placeholder="Email Address" required>
-<input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password" required>
-<button id="signupBtn" class="btn" data-i="createAccount"></button>
-<p class="auth-switch"><span data-i="haveAccount"></span> <button id="showLogin" type="button" data-i="login"></button></p>
-</div>
-<p id="authErr" class="err"></p></section>
-<section id="main" class="hide"><div id="shell">
-<aside id="side"><header class="bar"><img class="mini" src="assets/logo/logo.png" alt=""><b>Jogajog</b><span class="sp"></span><button id="bSearch" aria-label="Search">🔍</button><button id="bMenu" aria-label="Menu">⋮</button></header>
-<input id="q" class="hide" data-p="search">
-<nav class="tabs"><button data-tab="chats" class="on" data-i="chats"></button><button data-tab="status" data-i="status"></button><button data-tab="calls" data-i="calls"></button></nav>
-<div id="chats" class="tab list on"></div><div id="status" class="tab list"></div><div id="calls" class="tab list"></div>
-<button id="fab" class="fab" data-t="chats" aria-label="New">✎</button></aside>
-<main id="pane"><div id="empty"><img src="assets/logo/logo.png" alt=""><p data-i="tag"></p></div>
-<div id="chat" class="hide"><header class="bar"><button id="back" aria-label="Back">←</button><span id="cAv"></span><div class="mid"><b id="cName"></b><small id="cSub"></small></div><button id="bVoice" aria-label="Audio call" title="Audio call">📞</button><button id="bVideo" aria-label="Video call" title="Video call">🎥</button></header>
-<div id="msgs"></div><div id="replyBar" class="hide"><span id="replyTxt"></span><button id="replyX">✕</button></div><div id="emo" class="hide"></div>
-<footer class="comp"><button id="bEmo" aria-label="Emoji" title="Emoji">😊</button><button id="bAtt" aria-label="Attach image or file" title="Attach image or file">📎</button><button id="bLoc" aria-label="Share location" title="Share location">📍</button><button id="bMic" aria-label="Record voice message" title="Record voice message">🎙️</button><input id="in" data-p="message" autocomplete="off"><button id="bSend" class="send" aria-label="Send">➤</button></footer>
-<input type="file" id="fileIn" class="hide"></div></main></div>
-<input type="file" id="sFile" class="hide" accept="image/*" capture="environment">
-<dialog id="dMsg"><div class="rxs"><button class="rxb" data-e="👍">👍</button><button class="rxb" data-e="❤️">❤️</button><button class="rxb" data-e="😂">😂</button><button class="rxb" data-e="😮">😮</button><button class="rxb" data-e="😢">😢</button><button class="rxb" data-e="🙏">🙏</button></div><button id="aReply" data-i="reply"></button><button id="aEdit" data-i="edit"></button><button id="aDel" data-i="del"></button><button id="aCopy" data-i="copy"></button></dialog>
-<dialog id="dMenu"><button id="mNew" data-i="newChat"></button><button id="mSet" data-i="settings"></button><button id="mOut" data-i="logout"></button></dialog>
-<dialog id="dNew"><h3 data-i="newChat"></h3><input id="np" type="search" data-p="searchName" autocomplete="off"><button id="nFind" class="btn" data-i="find"></button><button id="bNewGroup" type="button" class="btn" style="margin-top:6px">＋ নতুন গ্রুপ তৈরি</button><div id="nRes"></div><button class="x" data-close>✕</button></dialog>
-<dialog id="dGroup"><h3>নতুন গ্রুপ</h3><input id="gName" placeholder="গ্রুপের নাম"><input id="gSearch" placeholder="সদস্যের নাম লিখুন"><button id="gFind" class="btn">সদস্য খুঁজুন</button><div id="gRes"></div><button id="gCreate" class="btn">গ্রুপ তৈরি করুন</button><button class="x" data-close>✕</button></dialog>
-<dialog id="dSet"><h3 data-i="settings"></h3><label data-i="language"></label><select class="langSel"><option value="en">English</option><option value="bn">বাংলা</option></select><input id="sn" data-p="name"><input id="sa" data-p="about"><input id="sp" type="file" accept="image/*"><h4 data-i="privacy"></h4><label><input id="pLast" type="checkbox"> <span data-i="showLast"></span></label><label><input id="pRec" type="checkbox"> <span data-i="receipts"></span></label><button id="bNotif" data-i="enableNotif"></button><button id="bInstall" class="hide" data-i="install"></button><h4 data-i="aboutApp"></h4><p data-i="aboutTxt"></p><button id="sSave" class="btn" data-i="save"></button><button id="sOut" data-i="logout"></button><button class="x" data-close>✕</button></dialog>
-<dialog id="dStat"><h3 data-i="status"></h3><textarea id="st" rows="3"></textarea><select id="sb"><option value="#0755C9">Blue</option><option value="#078BEE">Sky</option><option value="#00A3C4">Teal</option><option value="#102B59">Navy</option></select><input id="sf" type="file" accept="image/*,video/*"><button id="stPost" class="btn" data-i="post"></button><button class="x" data-close>✕</button></dialog>
-<dialog id="dView"><div id="vBody"></div></dialog>
-<dialog id="dIn"><h3 data-i="incoming"></h3><p id="inName"></p><button id="inYes" class="btn" data-i="accept"></button><button id="inNo" data-i="reject"></button></dialog>
-<div id="call" class="hide"><video id="rv" autoplay playsinline></video><div id="gRemote"></div><video id="lv" autoplay playsinline muted></video><div class="kinfo"><b id="kName"></b><div id="kState"></div></div><div class="kctl"><button id="kMute">🎙️</button><button id="kCam">📷</button><button id="kFlip">🔄</button><button id="kEnd" class="end">📵</button></div></div>
-</section><script type="module" src="js/app.js"></script></body></html>
+<nav class="mobile-nav"><button data-page="home" class="active">⌂<small>হোম</small></button><button data-page="friends">♧<small>বন্ধু</small></button><button data-page="videos">▷<small>ভিডিও</small></button><button data-page="groups">▦<small>গ্রুপ</small></button><button data-toast="প্রোফাইল পরবর্তী ধাপে যুক্ত হবে">আ<small>প্রোফাইল</small></button></nav>
+<dialog id="postDialog"><form method="dialog" id="postForm"><div class="dialog-head"><h2>নতুন পোস্ট তৈরি করুন</h2><button class="close" value="cancel">×</button></div><div class="post-head"><div class="avatar">আ</div><b>আমার প্রোফাইল</b></div><textarea id="postText" placeholder="আপনার মনে কী চলছে?" rows="5"></textarea><div id="preview"></div><div class="dialog-tools"><label class="upload-label">▧ ছবি/ভিডিও<input id="mediaInput" type="file" accept="image/*,video/*"></label><span>🌐 পাবলিক</span></div><button class="primary publish" id="publishBtn" value="default">পোস্ট করুন</button></form></dialog>
+<input id="storyInput" type="file" accept="image/*,video/*" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/social.js"></script>
+</body></html>

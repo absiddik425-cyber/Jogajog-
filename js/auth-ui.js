@@ -3,27 +3,28 @@ import {auth} from "./firebase.js";
 
 const style = document.createElement("style");
 style.textContent = `
-#authDialog{border:0;border-radius:18px;padding:0;width:min(92vw,430px);box-shadow:0 20px 70px #1234;color:#173326}
-#authDialog::backdrop{background:#071b12aa}
-.auth-wrap{padding:24px;font-family:inherit}
-.auth-wrap h2{margin:0 0 6px;color:#087a43}
-.auth-wrap p{margin:0 0 18px;color:#617268;font-size:14px}
+#authDialog{border:0;border-radius:24px;padding:0;width:min(92vw,440px);box-shadow:0 25px 90px #071b1240;color:#173326;overflow:hidden;background:#fff}
+#authDialog::backdrop{background:#071b12b8;backdrop-filter:blur(5px)}
+.auth-wrap{padding:30px 28px 26px;font-family:inherit;background:linear-gradient(180deg,#f2faf4 0,#fff 145px)}
+.auth-wrap h2{margin:12px 0 6px;color:#075f36;font-size:25px;letter-spacing:.2px}
+.auth-wrap p{margin:0 0 22px;color:#617268;font-size:14px;line-height:1.6}
 .auth-wrap label{display:block;font-size:13px;margin:12px 0 5px}
-.auth-wrap input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #cbd9d0;border-radius:10px;font:inherit}
+.auth-wrap input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #d8e4dc;border-radius:12px;font:inherit;background:#fbfdfb;transition:.18s}.auth-wrap input:focus{outline:0;border-color:#0b9957;box-shadow:0 0 0 4px #0b995718;background:#fff}
 .auth-row{display:flex;gap:8px;margin-top:16px}
-.auth-row button,.auth-close{border:0;border-radius:10px;padding:11px 14px;font:inherit;cursor:pointer}
-.auth-submit{background:#087a43;color:white;flex:1}
-.auth-switch{background:#edf5ef;color:#087a43}
-.auth-close{float:right;background:#f1f4f2}
-#authStatus{font-size:13px;color:#087a43;margin-top:12px;min-height:18px}
+.auth-row button,.auth-close{border:0;border-radius:12px;padding:12px 15px;font:inherit;cursor:pointer;transition:.18s}
+.auth-submit{background:linear-gradient(135deg,#0b9957,#066638);color:white;flex:1;font-weight:700;box-shadow:0 6px 16px #087a4328}
+.auth-switch{background:#edf5ef;color:#087a43;font-weight:600}
+.auth-close{float:right;background:#e9f3ec;color:#087a43;font-size:22px;width:38px;height:38px;padding:0}
+#authStatus{font-size:13px;color:#087a43;margin-top:14px;min-height:18px;line-height:1.5}
 `;
+style.textContent += `.auth-brand{display:flex;align-items:center;gap:10px;color:#087a43}.auth-brand>span:last-child{display:flex;flex-direction:column;line-height:1.1}.auth-brand b{font-size:17px;letter-spacing:1px}.auth-brand small{font-size:12px;color:#68796e}.auth-mark{width:43px;height:43px;border-radius:14px 14px 14px 4px;background:linear-gradient(145deg,#0b9957,#066638);border-bottom:5px solid #e53935;color:white;display:grid;place-items:center;font-size:26px;font-weight:700}`;
 document.head.append(style);
 
 const dialog=document.createElement("dialog");
 dialog.id="authDialog";
 dialog.innerHTML=`<div class="auth-wrap">
 <button type="button" class="auth-close" id="authClose">×</button>
-<h2>JOGAJOG যোগাযোগ</h2>
+<div class="auth-brand"><span class="auth-mark">জ</span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>

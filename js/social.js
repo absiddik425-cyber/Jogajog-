@@ -48,8 +48,9 @@ async function publishStory(file){
  try{
   const up=await uploadMedia(file,{uid:user.uid,kind:"story"});
   const prof=await getDoc(doc(db,"userDirectory",user.uid));
-  const authorName=prof.exists()?prof.data().name:(user.displayName||"ব্যবহারকারী");
-  await addDoc(collection(db,"stories"),{uid:user.uid,authorName,authorPhoto:prof.data().photo||"",mediaUrl:up.secure_url,mediaType:file.type,createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(Date.now()+86400000))});
+  const profileData=prof.exists()?prof.data():{};
+  const authorName=profileData.name||(user.displayName||"ব্যবহারকারী");
+  await addDoc(collection(db,"stories"),{uid:user.uid,authorName,authorPhoto:profileData.photo||"",mediaUrl:up.secure_url,mediaType:file.type,createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(Date.now()+86400000))});
   toast("স্টোরি ২৪ ঘণ্টার জন্য প্রকাশিত হয়েছে");await loadStories();
  }catch(e){toast("স্টোরি প্রকাশ হয়নি: "+(e.code||e.message))}
  finally{$("#storyInput").value=""}
@@ -68,5 +69,5 @@ installSearchDropdown();
 onAuthStateChanged(auth,async user=>{if(user){const p=await publicProfile(user.uid);syncMyAvatar(user,p)}else syncMyAvatar(null,{})});
 loadStories();
 renderPosts().catch(e=>toast("অনলাইন ফিড লোড হয়নি: "+e.message));
-document.addEventListener("jogajog:auth-changed",()=>renderPosts());
+document.addEventListener("jogajog:auth-changed",()=>{publicProfileCache.clear();if(auth.currentUser)publicProfile(auth.currentUser.uid).then(p=>syncMyAvatar(auth.currentUser,p));renderPosts();loadStories()});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));

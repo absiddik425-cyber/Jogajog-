@@ -12,7 +12,7 @@
  <a class="brand" href="#" aria-label="JOGAJOG Home"><span class="brand-mark">জ</span><span><b>JOGAJOG</b><small>যোগাযোগ</small></span></a>
  <label class="search"><span>⌕</span><input id="searchInput" placeholder="যোগাযোগে খুঁজুন"></label>
  <nav class="top-actions"><button data-page="home" class="nav-icon active" aria-label="হোম">⌂</button><button data-page="friends" class="nav-icon" aria-label="বন্ধু">♧</button><button data-page="videos" class="nav-icon" aria-label="ভিডিও">▷</button><button data-page="groups" class="nav-icon" aria-label="গ্রুপ">♧</button></nav>
- <div class="user-actions"><button id="authOpen" class="circle" aria-label="অ্যাকাউন্ট">লগইন</button><button id="createTop" class="primary small">＋ তৈরি করুন</button><button class="circle" data-toast="মেসেজিং সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="মেসেজ">✉</button><button class="circle" data-toast="নোটিফিকেশন সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="নোটিফিকেশন">♧</button><button class="avatar">আ</button></div>
+ <div class="user-actions"><select id="languageSelect" class="language-select" aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option></select><button id="authOpen" class="circle" aria-label="অ্যাকাউন্ট">লগইন</button><button id="createTop" class="primary small">＋ তৈরি করুন</button><button class="circle" data-toast="মেসেজিং সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="মেসেজ">✉</button><button class="circle" data-toast="নোটিফিকেশন সেবা পরবর্তী ধাপে যুক্ত হবে" aria-label="নোটিফিকেশন">♧</button><button class="avatar">আ</button></div>
 </header>
 <div class="demo-notice" id="demoNotice">প্রাথমিক ইন্টারফেস চালু আছে — অ্যাকাউন্ট, পোস্ট সংরক্ষণ ও অনলাইন সেবা চালু করতে নতুন JOGAJOG Social Firebase সংযোগ প্রয়োজন।</div>
 <div class="layout">
@@ -62,4 +62,5 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/social.js"></script>
 <script type="module" src="js/auth-ui.js"></script>
+<script src="js/i18n.js"></script>
 </body></html>

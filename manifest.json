@@ -1,1 +1,13 @@
-{"name":"Jogajog","short_name":"Jogajog","description":"Chat, call and stay connected","start_url":".","scope":".","display":"standalone","background_color":"#FFFFFF","theme_color":"#0755C9","icons":[{"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "JOGAJOG যোগাযোগ",
+  "short_name": "JOGAJOG",
+  "description": "JOGAJOG Social — মানুষের সঙ্গে যুক্ত থাকুন",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f2",
+  "theme_color": "#087a43",
+  "icons": [
+    {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

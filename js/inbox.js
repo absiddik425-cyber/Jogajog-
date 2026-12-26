@@ -3,13 +3,13 @@ import {onAuthStateChanged,getUser} from "./auth.js";
 import * as C from "./chat.js";
 import * as W from "./webrtc.js";
 import * as G from "./groupcall.js";
-import {collection,doc,setDoc,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {collection,doc,setDoc,query,where,onSnapshot,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$("#inboxApp");let me=null,chats=[],people=new Map(),currentPeer=null,currentGroup=null,messages=[],unsubs=[],history=[],callKind="direct",incomingUnsub=null,localStream=null,remoteStream=null,ringTimer=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatar=u=>u?.photo?'<img src="'+esc(u.photo)+'" alt="">':esc((u?.name||"আ").slice(0,1));
 const other=c=>c.type==="group"?null:c.members?.find(x=>x!==me?.uid);
-async function person(uid){if(!uid)return{};if(people.has(uid))return people.get(uid);const p=await getUser(uid)||{};const v={...p,uid};people.set(uid,v);return v}
+async function person(uid){if(!uid)return{};if(people.has(uid))return people.get(uid);const snap=await getDoc(doc(db,"userDirectory",uid));const p=snap.exists()?snap.data():{};const v={...p,uid};people.set(uid,v);return v}
 function toastMsg(s){const t=$("#toast");if(t){t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}}
 function showInbox(){if(!auth.currentUser){$("#authOpen")?.click();toastMsg("ইনবক্স ব্যবহার করতে আগে লগইন করুন");return}app.hidden=false;document.body.classList.add("inbox-visible");renderRows()}
 function closeInbox(){app.hidden=true;app.classList.remove("chat-open");document.body.classList.remove("inbox-visible");closeChat()}

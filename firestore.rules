@@ -82,9 +82,10 @@ service cloud.firestore {
     match /stories/{storyId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','authorName','mediaUrl','mediaType','createdAt','expiresAt'])
+        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','mediaUrl','mediaType','createdAt','expiresAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.authorName is string
+        && (!('authorPhoto' in request.resource.data) || request.resource.data.authorPhoto is string)
         && request.resource.data.authorName.size() <= 80
         && request.resource.data.mediaUrl is string
         && request.resource.data.mediaType is string

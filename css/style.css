@@ -117,3 +117,7 @@ dialog{border-radius:20px}
 
 /* Profile photos are consistently displayed in story cards and account avatars. */
 .story-author-avatar{position:absolute;z-index:2;top:9px;left:9px;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 5px #0005;line-height:0}.story-author-avatar img,.story-author-avatar .avatar{border:0}
+
+
+/* Apply selected background color to the post-writing area. */
+#postText{display:block;width:100%;min-height:150px;border:1px solid #e3ebe5;border-radius:13px;padding:15px;background:#fff;transition:background .18s ease;}

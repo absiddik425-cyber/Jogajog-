@@ -44,7 +44,7 @@ async function loadStories(){
 }
 async function publishStory(file){
  const user=auth.currentUser;if(!user){toast("স্টোরি দিতে আগে লগইন করুন");return}
- if(file.size>25*1024*1024){toast("স্টোরি ফাইল ২৫ MB-এর কম হতে হবে");return}
+ if(file.size>100*1024*1024){toast("ভিডিও স্টোরি ১০০ MB-এর কম হতে হবে");return}
  try{
   const up=await uploadMedia(file,{uid:user.uid,kind:"story"});
   const prof=await getDoc(doc(db,"userDirectory",user.uid));

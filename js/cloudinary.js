@@ -10,8 +10,8 @@ export async function uploadMedia(file, { uid, kind = "media" } = {}) {
     throw new Error("ভিডিও/ফাইলের সাইজ ১০০ MB-এর বেশি। ছোট ফাইল দিন।");
   }
 
-  // Use Cloudinary's video endpoint for video files and image endpoint for images.
-  const resourceType = file.type?.startsWith("video/") ? "video" : "image";
+  // Let Cloudinary detect image/video resource type for uploads.
+  const resourceType = "auto";
   const form = new FormData();
   form.append("file", file);
   form.append("upload_preset", UPLOAD_PRESET);
@@ -28,7 +28,7 @@ export async function uploadMedia(file, { uid, kind = "media" } = {}) {
   }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(result?.error?.message || `Cloudinary ${resourceType} আপলোড ব্যর্থ হয়েছে (HTTP ${response.status})।`);
+    throw new Error(result?.error?.message || `Cloudinary আপলোড ব্যর্থ হয়েছে (HTTP ${response.status})।`);
   }
   if (!result.secure_url) throw new Error("Cloudinary কোনো ভিডিও URL ফেরত দেয়নি।");
   return result;

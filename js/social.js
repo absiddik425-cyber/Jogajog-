@@ -66,7 +66,7 @@ $("#viewAllStories")?.addEventListener("click",loadStories);
 $("#closeStoryViewer")?.addEventListener("click",()=>$("#storyViewer").close());
 $$(".post-color").forEach(b=>b.addEventListener("click",()=>{selectedPostColor=b.dataset.color;$$(".post-color").forEach(x=>x.classList.toggle("active",x===b))}));
 installSearchDropdown();
-onAuthStateChanged(auth,async user=>{if(user){const p=await publicProfile(user.uid);syncMyAvatar(user,p)}else syncMyAvatar(null,{})});
+onAuthStateChanged(auth,async user=>{if(user){const p=await publicProfile(user.uid);syncMyAvatar(user,p);await renderPosts();await loadStories()}else{syncMyAvatar(null,{});const root=$("#posts");if(root)root.innerHTML='<div class="empty-state">পোস্ট দেখতে আগে লগইন করুন।</div>'}});
 loadStories();
 renderPosts().catch(e=>toast("অনলাইন ফিড লোড হয়নি: "+e.message));
 document.addEventListener("jogajog:auth-changed",()=>{publicProfileCache.clear();if(auth.currentUser)publicProfile(auth.currentUser.uid).then(p=>syncMyAvatar(auth.currentUser,p));renderPosts();loadStories()});

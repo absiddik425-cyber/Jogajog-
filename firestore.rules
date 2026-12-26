@@ -37,10 +37,11 @@ service cloud.firestore {
     match /posts/{postId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','authorName','text','mediaUrl','mediaType','bgColor','likes','commentsCount','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','mediaUrl','mediaType','bgColor','likes','commentsCount','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.authorName is string
         && request.resource.data.authorName.size() <= 80
+        && (!('authorPhoto' in request.resource.data) || request.resource.data.authorPhoto is string)
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 5000
         && request.resource.data.mediaUrl is string

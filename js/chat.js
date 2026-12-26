@@ -9,7 +9,7 @@ export const watchChats=cb=>onSnapshot(query(collection(db,'conversations'),wher
 export function open(peer,h){close();const me=auth.currentUser.uid,id=cid(me,peer.uid),cr=doc(db,'conversations',id);cur={id,peer,members:[me,peer.uid],group:false,exists:false};
 subs=[onSnapshot(query(collection(cr,'messages'),orderBy('at')),s=>{h.msgs(s.docs.map(d=>({id:d.id,...d.data()})));seen(s.docs,cr)},()=>{}),
 onSnapshot(cr,d=>{if(cur)cur.exists=d.exists();h.conv(d.data()||{})},()=>{}),
-onSnapshot(doc(db,'users',peer.uid),d=>h.peer(d.data()||{}))]}
+onSnapshot(doc(db,'userDirectory',peer.uid),d=>h.peer(d.data()||{}))]}
 export function openGroup(group,h){close();const cr=doc(db,'conversations',group.id);cur={id:group.id,peer:null,members:group.members||[],group:true,exists:true};subs=[onSnapshot(query(collection(cr,'messages'),orderBy('at')),s=>{h.msgs(s.docs.map(d=>({id:d.id,...d.data()})));seen(s.docs,cr)},()=>{}),onSnapshot(cr,d=>{if(cur){const data=d.data()||{};cur.members=data.members||cur.members;h.conv(data)}},()=>{})]}
 export function close(){subs.forEach(u=>u());subs=[];cur=null}
 async function seen(ds,cr){const me=auth.currentUser.uid,un=ds.filter(d=>d.data().from!==me&&!d.data().seen);if(!un.length)return;
@@ -29,7 +29,7 @@ export const react=(id,e)=>updateDoc(mref(id),{[`reactions.${auth.currentUser.ui
 export async function findUsers(name){
  const term=String(name||'').trim().toLocaleLowerCase();
  if(term.length<2) return [];
- const users=collection(db,'users'),found=new Map();
+ const users=collection(db,'userDirectory'),found=new Map();
  const searches=[
   query(users,orderBy('nameLower'),startAt(term),endAt(term+'\\uf8ff'),limit(50)),
   query(users,orderBy('name'),startAt(name.trim()),endAt(name.trim()+'\\uf8ff'),limit(50))

@@ -66,7 +66,7 @@ $("#storyInput")?.addEventListener("change",e=>{const file=e.target.files?.[0];i
 $("#storyRow")?.addEventListener("click",e=>{const b=e.target.closest("[data-story-id]");if(b){const st=cachedStories.find(x=>x.id===b.dataset.storyId);if(st)viewStory(st)}});
 $("#viewAllStories")?.addEventListener("click",loadStories);
 $("#closeStoryViewer")?.addEventListener("click",()=>$("#storyViewer").close());
-$("#postDialog")?.addEventListener("click",e=>{const b=e.target.closest(".post-color");if(!b)return;e.preventDefault();selectedPostColor=b.dataset.color;$("#postText").style.background=selectedPostColor;$(".post-color").forEach(x=>x.classList.toggle("active",x===b))});
+$("#postDialog")?.addEventListener("click",e=>{const b=e.target.closest(".post-color");if(!b)return;e.preventDefault();selectedPostColor=b.dataset.color;$("#postText").style.background=selectedPostColor;$$(".post-color").forEach(x=>x.classList.toggle("active",x===b))});
 installSearchDropdown();
 onAuthStateChanged(auth,async user=>{if(user){const p=await publicProfile(user.uid);syncMyAvatar(user,p);await renderPosts();await loadStories()}else{syncMyAvatar(null,{});const root=$("#posts");if(root)root.innerHTML='<div class="empty-state">পোস্ট দেখতে আগে লগইন করুন।</div>'}});
 // Wait for Firebase Auth to resolve before requesting private Firestore data.

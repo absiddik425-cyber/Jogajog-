@@ -121,3 +121,33 @@ dialog{border-radius:20px}
 
 /* Apply selected background color to the post-writing area. */
 #postText{display:block;width:100%;min-height:150px;border:1px solid #e3ebe5;border-radius:13px;padding:15px;background:#fff;transition:background .18s ease;}
+
+
+/* Welcome / splash screen inspired by the first reference panel */
+.welcome-screen{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#e5ffe9 0,#35b875 45%,#006331 100%);color:#fff;transition:opacity .42s ease,visibility .42s ease}
+.welcome-screen.welcome-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-flag-scene{position:absolute;inset:0 0 23%;overflow:hidden;background:linear-gradient(155deg,#053e24aa,#16a65b22 48%,#003b20aa)}
+.welcome-flag{position:absolute;top:7%;left:8%;width:min(82vw,620px);height:min(43vw,300px);transform:rotate(-8deg);transform-origin:15% 15%;border-radius:4px 18px 16px 5px;background:linear-gradient(115deg,#003c20 0%,#006b35 30%,#008b43 70%,#004a29 100%);box-shadow:0 20px 35px #002a1866;clip-path:polygon(0 0,100% 7%,92% 100%,4% 86%);animation:flag-wave 4s ease-in-out infinite alternate}
+.welcome-flag:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(165deg,transparent 0 18px,#ffffff18 20px,transparent 26px 42px),linear-gradient(90deg,#ffffff16,transparent 38%,#001d1233)}
+.welcome-flag span{position:absolute;width:31%;aspect-ratio:1;border-radius:50%;background:#f01926;left:34%;top:24%;box-shadow:0 5px 16px #001b1244}
+@keyframes flag-wave{from{transform:rotate(-9deg) skewY(1deg)}to{transform:rotate(-5deg) skewY(-2deg)}}
+.welcome-horizon{position:absolute;bottom:0;left:0;right:0;height:24%;background:linear-gradient(180deg,#0c693c00,#064d2b 60%,#032e1d);clip-path:polygon(0 55%,18% 48%,35% 58%,53% 40%,72% 55%,100% 36%,100% 100%,0 100%)}
+.welcome-brand-art{position:relative;z-index:1;margin-top:16vh;text-align:center;padding:24px 20px 14px;text-shadow:0 2px 8px #003a1c55}
+.welcome-symbol{width:132px;height:112px;display:block;position:relative;margin:0 auto 10px}
+.welcome-symbol:before,.welcome-symbol:after{content:"";position:absolute;top:31px;width:67px;height:70px;border-radius:48% 48% 45% 45%}
+.welcome-symbol:before{left:4px;background:#e51d25;transform:rotate(-12deg)}
+.welcome-symbol:after{right:4px;background:#07863e;transform:rotate(12deg)}
+.welcome-symbol i,.welcome-symbol b{position:absolute;top:0;width:28px;height:28px;border-radius:50%}
+.welcome-symbol i{left:28px;background:#e51d25}.welcome-symbol b{right:28px;background:#07863e}
+.welcome-symbol em{position:absolute;z-index:2;left:28px;top:55px;width:77px;height:49px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px #002c1744}
+.welcome-symbol s{width:12px;height:12px;border-radius:50%;background:#087a43}
+.welcome-brand-art h1{margin:0;color:#e21d25;font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1.1;text-shadow:0 2px #fff8}
+.welcome-brand-art strong{display:block;color:#075d31;font-family:Arial,sans-serif;font-size:clamp(30px,6vw,42px);line-height:1.15;text-shadow:0 1px #fff8}
+.welcome-brand-art p{margin:16px 0 8px;font-size:clamp(19px,4vw,26px);font-weight:700;color:#fff}
+.welcome-red-swoosh{display:block;width:130px;height:12px;margin:0 auto;border-top:7px solid #ed1c24;border-radius:50%;transform:rotate(-5deg)}
+.welcome-loading{position:absolute;z-index:2;bottom:7%;display:flex;align-items:center;gap:10px;font:600 16px Arial,sans-serif;text-shadow:0 2px 5px #002a18}
+.welcome-spinner{width:22px;height:22px;border:3px solid #ffffff70;border-top-color:#fff;border-radius:50%;animation:welcome-spin .8s linear infinite}
+@keyframes welcome-spin{to{transform:rotate(360deg)}}
+.welcome-skip{position:absolute;right:16px;bottom:16px;z-index:3;padding:8px 13px;border:1px solid #ffffff70;border-radius:20px;color:#fff;background:#004b2a66;font-size:13px}
+@media(max-width:600px){.welcome-flag-scene{inset:0 0 28%}.welcome-flag{top:10%;left:3%;width:96vw;height:48vw}.welcome-brand-art{margin-top:20vh}.welcome-symbol{transform:scale(.9);margin-bottom:0}.welcome-loading{bottom:8%}}
+@media(prefers-reduced-motion:reduce){.welcome-flag,.welcome-spinner{animation:none}.welcome-screen{transition:none}}

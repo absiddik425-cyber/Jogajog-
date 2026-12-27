@@ -1,11 +1,11 @@
 import {auth,db} from "./firebase.js";
-import {collection,doc,getDoc,onSnapshot,orderBy,query,limit,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {collection,doc,getDoc,onSnapshot,orderBy,query,limit,updateDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 export async function createNotification(uid,{type,targetId,text,id}){
  const me=auth.currentUser;if(!me||!uid||uid===me.uid)return;
  let actor={};try{const s=await getDoc(doc(db,"userDirectory",me.uid));if(s.exists())actor=s.data()}catch{}
  const notificationId=id||[type,targetId,me.uid].join("_").replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,140);
- await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js").then(({setDoc})=>setDoc(doc(db,"notifications",uid,"items",notificationId),{
+ await setDoc(doc(db,"notifications",uid,"items",notificationId),{
   actorUid:me.uid,actorName:actor.name||me.displayName||"JOGAJOG ব্যবহারকারী",actorPhoto:actor.photo||"",
   type,targetId,text:String(text||"নতুন আপডেট"),createdAt:serverTimestamp(),read:false
  }));

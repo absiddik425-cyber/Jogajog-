@@ -1,6 +1,7 @@
 import {collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,getDocs,increment,startAt,endAt,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {auth,db} from "./firebase.js";
 import {uploadMedia} from "./cloudinary.js";
+import {createNotification} from "./notifications.js";
 const cid=(a,b)=>[a,b].sort().join('_');
 let cur=null,subs=[],lastTyp=0;
 export const opts={receipts:true};
@@ -20,7 +21,7 @@ if(file){const uploaded=await uploadMedia(file,{uid:me,kind:'chat'});media={url:
 const at=Date.now();
 const unread={};members.filter(uid=>uid!==me).forEach(uid=>unread[uid]=increment(1));
 await setDoc(doc(db,'conversations',id),{members,lastText:text||('📎 '+(media?.name||'')),lastAt:at,lastFrom:me,unread},{merge:true});
-await addDoc(collection(db,'conversations',id,'messages'),{from:me,text,media,replyTo:replyTo||null,at,seen:false,reactions:{}})}
+const messageRef=await addDoc(collection(db,'conversations',id,'messages'),{from:me,text,media,replyTo:replyTo||null,at,seen:false,reactions:{}});const preview=text||('📎 '+(media?.name||'ফাইল'));await Promise.all(members.filter(uid=>uid!==me).map(uid=>createNotification(uid,{type:'message',targetId:id,id:messageRef.id,text:'আপনাকে মেসেজ পাঠিয়েছেন: '+preview.slice(0,90)}).catch(e=>console.warn('Notification could not be sent',e))))}
 export function typing(){const n=Date.now();if(!cur?.exists||n-lastTyp<2000)return;lastTyp=n;updateDoc(doc(db,'conversations',cur.id),{[`typing.${auth.currentUser.uid}`]:n}).catch(()=>{})}
 const mref=id=>doc(db,'conversations',cur.id,'messages',id);
 export const edit=(id,text)=>updateDoc(mref(id),{text,edited:true});

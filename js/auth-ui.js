@@ -106,6 +106,32 @@ onAuthStateChanged(auth,async user=>{
   document.querySelectorAll(".user-actions>.avatar,.left-sidebar .profile-short .avatar,.composer .avatar,#postDialog .post-head .avatar").forEach(el=>{el.textContent="আ";el.innerHTML="আ"});
   document.dispatchEvent(new CustomEvent("jogajog:auth-changed"));
   open.title="লগইন / নতুন অ্যাকাউন্ট";
-  open.onclick=()=>{setMode("login");dialog.showModal()};
+  open.onclick=()=>{setMode("login");if(!dialog.open)dialog.showModal()};
+  // Keep page 2 visible until the visitor signs in or creates an account.
+  const revealLoginAfterWelcome=()=>{
+   if(auth.currentUser)return;
+   if(document.getElementById("welcomeScreen")){setTimeout(revealLoginAfterWelcome,150);return}
+   if(!dialog.open)dialog.showModal();
+  };
+  setTimeout(revealLoginAfterWelcome,2500);
  }
 });
+
+/* Full-screen page 2: authentication appears after the welcome screen. */
+style.textContent += `
+#authDialog{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:0;box-sizing:border-box;background:linear-gradient(145deg,#e8f6ec 0%,#f8fcf9 48%,#fff 100%);overflow-y:auto}
+#authDialog::backdrop{background:#062b19}
+.auth-wrap{box-sizing:border-box;width:min(100%,560px);min-height:100dvh;margin:0 auto;padding:clamp(28px,7vh,76px) clamp(22px,6vw,48px);display:flex;flex-direction:column;justify-content:center;background:transparent}
+.auth-close{display:none}
+.auth-brand{justify-content:center;margin-bottom:clamp(22px,5vh,42px)}
+.auth-wrap h2{text-align:center;font-size:clamp(25px,5vw,32px);margin:0 0 9px}
+.auth-wrap p{text-align:center;margin:0 0 24px}
+#authForm{width:100%}
+.auth-wrap label{font-weight:600;color:#294b39;margin:15px 0 7px}
+.auth-wrap input{min-height:48px;font-size:16px}
+.auth-row{flex-direction:column;margin-top:22px}
+.auth-row button{min-height:48px;font-weight:700}
+.auth-switch{background:#e9f5ed}
+#authStatus{text-align:center;min-height:24px}
+@media(min-width:700px){#authDialog{background:radial-gradient(circle at 50% 12%,#d6f0df 0,transparent 44%),linear-gradient(145deg,#e8f6ec,#fff)}.auth-wrap{min-height:100dvh;justify-content:center}}
+`;

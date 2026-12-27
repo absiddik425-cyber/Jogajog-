@@ -1,4 +1,4 @@
-const V='jogajog-v18-auth-page-gate',A=['./','index.html','offline.html','manifest.json','css/style.css?v=welcome-auth-flow-20261227','css/responsive.css','css/inbox.css','js/inbox.js','js/social.js','js/cloudinary.js','js/i18n.js','js/notifications.js','js/profile.js','js/settings.js','js/auth-ui.js?v=auth-page-gate-20261227','assets/logo/logo.png','assets/icons/icon-192.png'];
+const V='jogajog-v19-welcome-flag-pole',A=['./','index.html','offline.html','manifest.json','css/style.css?v=welcome-flag-pole-20261227','css/responsive.css','css/inbox.css','js/inbox.js','js/social.js','js/cloudinary.js','js/i18n.js','js/notifications.js','js/profile.js','js/settings.js','js/auth-ui.js?v=auth-page-gate-20261227','assets/logo/logo.png','assets/icons/icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

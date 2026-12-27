@@ -2,8 +2,9 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,query,orderBy,limit,getDocs,addDoc,doc,getDoc,setDoc,deleteDoc,serverTimestamp,startAt,endAt,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {uploadMedia} from "./cloudinary.js";
-import {createNotification} from "./notifications.js";
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+// Keep notification failures isolated from core posting, media, story, like and comment features.
+async function createNotification(...args){try{const notifications=await import("./notifications.js");return await notifications.createNotification(...args)}catch(error){console.warn("Notification module unavailable; core social features remain active.",error)}}
 let toastTimer;
 function toast(msg){const el=$("#toast");if(!el)return;el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}

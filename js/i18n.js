@@ -366,7 +366,7 @@ function translateNode(node){
  }
  if(node.nodeType!==Node.ELEMENT_NODE&&node.nodeType!==Node.DOCUMENT_NODE)return;
  if(node.nodeType===Node.ELEMENT_NODE){
-  if(node.matches("script,style,input,textarea,[contenteditable='true']")||node.closest(excluded))return;
+  if(node.matches("script,style,[contenteditable='true']")||node.closest(excluded))return;
   let saved=attrOriginals.get(node);if(!saved){saved={};attrOriginals.set(node,saved)}
   for(const attr of attrs){if(!node.hasAttribute(attr))continue;if(!(attr in saved))saved[attr]=node.getAttribute(attr);
    const original=saved[attr];node.setAttribute(attr,(dictionaries[language]||{})[original]||original)}
@@ -377,7 +377,7 @@ function setLanguage(next){
  language=supported.includes(next)?next:"bn";
  document.documentElement.lang=language;
  document.documentElement.dir=language==="ur"?"rtl":"ltr";
- document.documentElement.style.textAlign=language==="ur"?"right":"";
+ 
  translateNode(document.body);
  const select=document.getElementById("languageSelect");if(select&&select.value!==language)select.value=language;
  try{localStorage.setItem("jogajog-language",language)}catch{}

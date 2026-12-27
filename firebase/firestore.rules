@@ -79,6 +79,36 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    // In-app notifications. Only the recipient can read or mark them as read.
+    // Senders can create alerts only for the owner of a real post or a conversation member.
+    match /notifications/{uid}/items/{notificationId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid != uid
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['actorUid', 'actorName', 'actorPhoto', 'type', 'targetId', 'text', 'createdAt', 'read'])
+        && request.resource.data.actorName is string
+        && request.resource.data.actorPhoto is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 160
+        && request.resource.data.targetId is string
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is timestamp
+        && (
+          ((request.resource.data.type == 'like' || request.resource.data.type == 'comment')
+            && exists(/databases/$(database)/documents/posts/$(request.resource.data.targetId))
+            && get(/databases/$(database)/documents/posts/$(request.resource.data.targetId)).data.uid == uid)
+          ||
+          (request.resource.data.type == 'message'
+            && exists(/databases/$(database)/documents/conversations/$(request.resource.data.targetId))
+            && uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members
+            && request.auth.uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members)
+        );
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+
     match /calls/{id} {
       allow create: if signedIn()
         && request.resource.data.from == request.auth.uid

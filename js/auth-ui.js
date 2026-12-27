@@ -24,7 +24,7 @@ const dialog=document.createElement("dialog");
 dialog.id="authDialog";
 dialog.innerHTML=`<div class="auth-wrap">
 <button type="button" class="auth-close" id="authClose">×</button>
-<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG <strong>SOCIAL</strong></small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
+<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG</small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>

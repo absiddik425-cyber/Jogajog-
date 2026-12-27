@@ -12,23 +12,18 @@ export async function createNotification(uid,{type,targetId,text,id}){
 }
 
 const $=s=>document.querySelector(s);
+const closePanel=()=>{const panel=$("#notificationDialog");if(panel)panel.hidden=true;};
 let stop=null,items=[];
 function init(){
  const button=$("#notificationBtn");if(!button)return;
- const dialog=document.querySelector("#notificationDialog")||document.createElement("dialog");dialog.id="notificationDialog";dialog.className="notification-dialog";
+ const dialog=document.querySelector("#notificationDialog")||document.createElement("div");dialog.id="notificationDialog";dialog.className="notification-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.hidden=true;
  dialog.innerHTML='<div class="notification-head"><b>নোটিফিকেশন</b><button type="button" id="notificationClose">×</button></div><div id="notificationItems"><p class="notification-empty">নোটিফিকেশন লোড হচ্ছে…</p></div>';
  if(!dialog.isConnected)document.body.append(dialog);
- const style=document.createElement("style");style.textContent='#notificationDialog{border:0;border-radius:16px;padding:0;width:min(94vw,430px);max-height:75vh;box-shadow:0 16px 55px #102b1a35}#notificationDialog[open]{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;z-index:1000}#notificationDialog::backdrop{background:#071b1266}.notification-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #e5eee8;font-size:18px}.notification-head button{border:0;background:#eef5ef;border-radius:9px;font-size:22px;padding:2px 10px}.notification-row{display:flex;gap:10px;align-items:flex-start;width:100%;padding:13px 15px;border:0;border-bottom:1px solid #edf2ee;background:#fff;text-align:left;color:#173326}.notification-row.unread{background:#f0f8f2}.notification-row img,.notification-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 38px}.notification-avatar{display:grid;place-items:center;background:#e4f1e7;font-weight:700}.notification-copy{flex:1;font-size:14px}.notification-copy small{display:block;color:#748278;margin-top:4px}.notification-empty{padding:24px;text-align:center;color:#718077}';document.head.append(style);
- $("#notificationClose").onclick=()=>dialog.close();
+ const style=document.createElement("style");style.textContent='#notificationDialog{position:fixed;inset:12vh 3vw auto;margin:auto;border:0;border-radius:16px;padding:0;width:min(94vw,430px);max-height:75vh;overflow:auto;box-shadow:0 16px 55px #102b1a35;background:#fff;z-index:10000}#notificationDialog[hidden]{display:none}#notificationDialog:not([hidden]){display:block}.notification-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #e5eee8;font-size:18px}.notification-head button{border:0;background:#eef5ef;border-radius:9px;font-size:22px;padding:2px 10px}.notification-row{display:flex;gap:10px;align-items:flex-start;width:100%;padding:13px 15px;border:0;border-bottom:1px solid #edf2ee;background:#fff;text-align:left;color:#173326}.notification-row.unread{background:#f0f8f2}.notification-row img,.notification-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 38px}.notification-avatar{display:grid;place-items:center;background:#e4f1e7;font-weight:700}.notification-copy{flex:1;font-size:14px}.notification-copy small{display:block;color:#748278;margin-top:4px}.notification-empty{padding:24px;text-align:center;color:#718077}';document.head.append(style);
+ $("#notificationClose").onclick=closePanel;
  const openNotifications=()=>{
   if(!auth.currentUser){$("#authOpen")?.click();return}
-  try{
-   if(typeof dialog.showModal==="function")dialog.showModal();
-   else dialog.setAttribute("open","");
-  }catch(error){
-   console.warn("Notification dialog fallback",error);
-   dialog.setAttribute("open","");
-  }
+  dialog.hidden=false;
  };
  button.onclick=openNotifications;
  // Capture the tap before other page handlers; also works if button handlers are replaced.
@@ -39,7 +34,7 @@ function init(){
  },true);
  const paint=()=>{const root=$("#notificationItems");if(!root)return;root.innerHTML="";if(!items.length){root.innerHTML='<p class="notification-empty">এখনো কোনো নোটিফিকেশন নেই।</p>';return}
   for(const n of items){const b=document.createElement("button");b.className="notification-row"+(n.read?"":" unread");b.innerHTML=(n.actorPhoto?'<img src="'+String(n.actorPhoto).replace(/"/g,"&quot;")+'" alt="">':'<span class="notification-avatar">'+String(n.actorName||"আ").slice(0,1)+'</span>')+'<span class="notification-copy"><b>'+String(n.actorName||"ব্যবহারকারী").replace(/[&<>"]/g,"")+'</b> '+String(n.text||"আপডেট").replace(/[&<>"]/g,"")+'<small>'+(n.type==="message"?"মেসেজ":n.type==="like"?"লাইক":"কমেন্ট")+'</small></span>';
-   b.onclick=async()=>{try{if(!n.read)await updateDoc(doc(db,"notifications",auth.currentUser.uid,"items",n.id),{read:true});dialog.close();if(n.type==="message")$("#openInbox")?.click();else{document.querySelector('[data-page="home"]')?.click();setTimeout(()=>{const post=document.querySelector('.post[data-id="'+CSS.escape(n.targetId)+'"]');post?.scrollIntoView({behavior:"smooth",block:"center"})},400)}}catch(e){console.warn("Notification action failed",e)}};root.append(b)}
+   b.onclick=async()=>{try{if(!n.read)await updateDoc(doc(db,"notifications",auth.currentUser.uid,"items",n.id),{read:true});closePanel();if(n.type==="message")$("#openInbox")?.click();else{document.querySelector('[data-page="home"]')?.click();setTimeout(()=>{const post=document.querySelector('.post[data-id="'+CSS.escape(n.targetId)+'"]');post?.scrollIntoView({behavior:"smooth",block:"center"})},400)}}catch(e){console.warn("Notification action failed",e)}};root.append(b)}
  };
  const badge=()=>{const unread=items.filter(x=>!x.read).length;button.dataset.unread=String(unread);button.setAttribute("aria-label",unread?"নোটিফিকেশন "+unread:"নোটিফিকেশন");button.textContent=unread?("♧ "+(unread>99?"99+":unread)):"♧"};
  onAuthStateChanged(auth,user=>{if(stop)stop();stop=null;items=[];paint();badge();if(!user)return;stop=onSnapshot(query(collection(db,"notifications",user.uid,"items"),orderBy("createdAt","desc"),limit(40)),snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));paint();badge()},err=>{console.warn("Notifications unavailable",err);$("#notificationItems").innerHTML='<p class="notification-empty">নোটিফিকেশন লোড হয়নি। Firestore Rules পরীক্ষা করুন।</p>'})});

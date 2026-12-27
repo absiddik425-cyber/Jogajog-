@@ -18,9 +18,24 @@ function init(){
  const dialog=document.createElement("dialog");dialog.id="notificationDialog";dialog.className="notification-dialog";
  dialog.innerHTML='<div class="notification-head"><b>নোটিফিকেশন</b><button type="button" id="notificationClose">×</button></div><div id="notificationItems"><p class="notification-empty">নোটিফিকেশন লোড হচ্ছে…</p></div>';
  document.body.append(dialog);
- const style=document.createElement("style");style.textContent='#notificationDialog{border:0;border-radius:16px;padding:0;width:min(94vw,430px);max-height:75vh;box-shadow:0 16px 55px #102b1a35}#notificationDialog::backdrop{background:#071b1266}.notification-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #e5eee8;font-size:18px}.notification-head button{border:0;background:#eef5ef;border-radius:9px;font-size:22px;padding:2px 10px}.notification-row{display:flex;gap:10px;align-items:flex-start;width:100%;padding:13px 15px;border:0;border-bottom:1px solid #edf2ee;background:#fff;text-align:left;color:#173326}.notification-row.unread{background:#f0f8f2}.notification-row img,.notification-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 38px}.notification-avatar{display:grid;place-items:center;background:#e4f1e7;font-weight:700}.notification-copy{flex:1;font-size:14px}.notification-copy small{display:block;color:#748278;margin-top:4px}.notification-empty{padding:24px;text-align:center;color:#718077}';document.head.append(style);
+ const style=document.createElement("style");style.textContent='#notificationDialog{border:0;border-radius:16px;padding:0;width:min(94vw,430px);max-height:75vh;box-shadow:0 16px 55px #102b1a35}#notificationDialog[open]{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;z-index:1000}#notificationDialog::backdrop{background:#071b1266}.notification-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #e5eee8;font-size:18px}.notification-head button{border:0;background:#eef5ef;border-radius:9px;font-size:22px;padding:2px 10px}.notification-row{display:flex;gap:10px;align-items:flex-start;width:100%;padding:13px 15px;border:0;border-bottom:1px solid #edf2ee;background:#fff;text-align:left;color:#173326}.notification-row.unread{background:#f0f8f2}.notification-row img,.notification-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 38px}.notification-avatar{display:grid;place-items:center;background:#e4f1e7;font-weight:700}.notification-copy{flex:1;font-size:14px}.notification-copy small{display:block;color:#748278;margin-top:4px}.notification-empty{padding:24px;text-align:center;color:#718077}';document.head.append(style);
  $("#notificationClose").onclick=()=>dialog.close();
- button.onclick=()=>{if(!auth.currentUser){$("#authOpen")?.click();return}dialog.showModal()};
+ const openNotifications=()=>{
+  if(!auth.currentUser){$("#authOpen")?.click();return}
+  try{
+   if(typeof dialog.showModal==="function")dialog.showModal();
+   else dialog.setAttribute("open","");
+  }catch(error){
+   console.warn("Notification dialog fallback",error);
+   dialog.setAttribute("open","");
+  }
+ };
+ button.addEventListener("click",openNotifications);
+ // Fallback for browsers or scripts that interfere with the button's own click handler.
+ document.addEventListener("click",event=>{
+  const clicked=event.target instanceof Element?event.target.closest("#notificationBtn"):null;
+  if(clicked&&clicked!==button)openNotifications();
+ });
  const paint=()=>{const root=$("#notificationItems");if(!root)return;root.innerHTML="";if(!items.length){root.innerHTML='<p class="notification-empty">এখনো কোনো নোটিফিকেশন নেই।</p>';return}
   for(const n of items){const b=document.createElement("button");b.className="notification-row"+(n.read?"":" unread");b.innerHTML=(n.actorPhoto?'<img src="'+String(n.actorPhoto).replace(/"/g,"&quot;")+'" alt="">':'<span class="notification-avatar">'+String(n.actorName||"আ").slice(0,1)+'</span>')+'<span class="notification-copy"><b>'+String(n.actorName||"ব্যবহারকারী").replace(/[&<>"]/g,"")+'</b> '+String(n.text||"আপডেট").replace(/[&<>"]/g,"")+'<small>'+(n.type==="message"?"মেসেজ":n.type==="like"?"লাইক":"কমেন্ট")+'</small></span>';
    b.onclick=async()=>{try{if(!n.read)await updateDoc(doc(db,"notifications",auth.currentUser.uid,"items",n.id),{read:true});dialog.close();if(n.type==="message")$("#openInbox")?.click();else{document.querySelector('[data-page="home"]')?.click();setTimeout(()=>{const post=document.querySelector('.post[data-id="'+CSS.escape(n.targetId)+'"]');post?.scrollIntoView({behavior:"smooth",block:"center"})},400)}}catch(e){console.warn("Notification action failed",e)}};root.append(b)}

@@ -417,7 +417,7 @@ dictionaries.en["কমেন্ট"]="Comment";dictionaries.ur["কমেন্
 const names={bn:"বাংলা",en:"English",ur:"اردو",hi:"हिन्दी","zh-CN":"中文（简体）"};
 const supported=Object.keys(dictionaries), originals=new WeakMap(), attrOriginals=new WeakMap();
 const attrs=["placeholder","aria-label","title"];
-const excluded=".post-text,.post-content,.comment-text,.message-bubble,.inbox-message,.story-caption,[data-user-content],.user-generated,.profile-name,.author-name";
+const excluded=".post-text,.post-content,.comment-text,.message-bubble,.inbox-message,.story-caption,[data-user-content],.user-generated,.profile-name,.author-name,.post>p,.comments p,.inbox-bubble,.story:not(.create-story) b,.story-viewer-meta b,.post-author b,.inbox-row-info b,.inbox-row-info small,.inbox-chat-title b,#profileName,#profileAbout";
 let language="bn",observer;
 function translateNode(node){
  if(node.nodeType===Node.TEXT_NODE){

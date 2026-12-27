@@ -107,13 +107,17 @@ onAuthStateChanged(auth,async user=>{
   document.dispatchEvent(new CustomEvent("jogajog:auth-changed"));
   open.title="লগইন / নতুন অ্যাকাউন্ট";
   open.onclick=()=>{setMode("login");if(!dialog.open)dialog.showModal()};
-  // Keep page 2 visible until the visitor signs in or creates an account.
+  // Page 2 is mandatory for signed-out visitors. Wait only for the
+  // welcome overlay to be removed, then open the full-screen auth dialog.
   const revealLoginAfterWelcome=()=>{
    if(auth.currentUser)return;
-   if(document.getElementById("welcomeScreen")){setTimeout(revealLoginAfterWelcome,150);return}
-   if(!dialog.open)dialog.showModal();
+   if(document.getElementById("welcomeScreen")){setTimeout(revealLoginAfterWelcome,100);return}
+   if(!dialog.open){
+    try{dialog.showModal()}
+    catch(error){dialog.setAttribute("open","");console.warn("Auth dialog fallback:",error)}
+   }
   };
-  setTimeout(revealLoginAfterWelcome,2500);
+  revealLoginAfterWelcome();
  }
 });
 

@@ -61,7 +61,7 @@ service cloud.firestore {
         allow create: if isOwner(uid) && targetUid != uid
           && request.resource.data.uid == targetUid
           && !blockedEither(uid, targetUid);
-        allow delete: if isOwner(uid);
+        allow delete: if isOwner(uid) || isOwner(targetUid);
         allow update: if false;
       }
       match /followers/{followerUid} {
@@ -69,7 +69,7 @@ service cloud.firestore {
         allow create: if isOwner(followerUid) && followerUid != uid
           && request.resource.data.uid == followerUid
           && !blockedEither(uid, followerUid);
-        allow delete: if isOwner(followerUid);
+        allow delete: if isOwner(followerUid) || isOwner(uid);
         allow update: if false;
       }
     }

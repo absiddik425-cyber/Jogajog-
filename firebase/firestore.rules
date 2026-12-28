@@ -6,6 +6,20 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60;
+      match /following/{targetUid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.auth.uid == uid && targetUid != uid
+          && request.resource.data.uid == targetUid && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
+        allow update: if false;
+      }
+      match /followers/{followerUid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.auth.uid == followerUid && followerUid != uid
+          && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == followerUid;
+        allow update: if false;
+      }
     }
     match /users/{uid}/private/{docId} {
       allow read, create, update: if signedIn() && request.auth.uid == uid;
@@ -44,6 +58,24 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000;
         allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+        match /likes/{userId} {
+          allow read: if signedIn();
+          allow create: if signedIn() && request.auth.uid == userId
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.createdAt is timestamp;
+          allow delete: if signedIn() && request.auth.uid == userId;
+          allow update: if false;
+        }
+        match /replies/{replyId} {
+          allow read: if signedIn();
+          allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+            && request.resource.data.authorName is string
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000
+            && request.resource.data.createdAt is timestamp;
+          allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+        }
       }
     }
 

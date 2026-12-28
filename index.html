@@ -96,7 +96,24 @@
 <script type="module" src="js/notifications.js?v=notification-auth-retry-20261227"></script>
 <script type="module" src="js/auth-ui.js?v=hide-login-email-20261228"></script>
 <script type="module" src="js/settings.js?v=verified-state-refresh-20261228"></script>
-<script type="module" src="js/privacy.js?v=privacy-save-fix-20261228"></script>
+<script type="module" src="js/privacy.js?v=privacy-save-diagnostic-v1-20261228"></script>
 <script type="module" src="js/profile.js?v=about-expanded-20261228"></script><script>(()=>{const d=document.getElementById("settingsDialog");const open=()=>{if(!d||d.open)return;try{if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","")}catch(e){d.setAttribute("open","")}};document.getElementById("openSettings")?.addEventListener("click",open);document.getElementById("openSettingsMobile")?.addEventListener("click",open);document.getElementById("closeSettings")?.addEventListener("click",()=>{if(d?.open)d.close();else d?.removeAttribute("open")})})();</script>
+<script>
+document.getElementById("savePrivacySettings")?.addEventListener("click",async()=>{
+ const status=document.getElementById("settingsStatus");
+ const button=document.getElementById("savePrivacySettings");
+ if(status)status.textContent="সংরক্ষণের ব্যবস্থা চালু হচ্ছে…";
+ if(button)button.disabled=true;
+ try{
+  const privacy=await import("./js/privacy.js?v=privacy-save-diagnostic-v1-20261228");
+  await privacy.savePrivacySettings();
+ }catch(error){
+  if(status)status.textContent="সংরক্ষণের স্ক্রিপ্ট চালু হয়নি: "+(error?.message||error);
+  console.error("JOGAJOG privacy save failed to load",error);
+ }finally{
+  if(button)button.disabled=false;
+ }
+});
+</script>
 <script src="js/i18n.js?v=full-locale-ar-fr-20261228"></script>
 </body></html>

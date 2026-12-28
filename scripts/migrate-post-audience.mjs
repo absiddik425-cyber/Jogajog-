@@ -17,14 +17,18 @@ do {
   const data = await response.json();
   const docs = data.documents || [];
   checked += docs.length;
-  const legacy = docs.filter(d => !d.fields?.audience);
+  const legacy = docs.filter(d => !d.fields?.audience || !d.fields?.profileVisibility);
   for (let i = 0; i < legacy.length; i += 20) {
     const batch = legacy.slice(i, i + 20);
     const results = await Promise.all(batch.map(async d => {
-      const patch = await fetch(`https://firestore.googleapis.com/v1/${d.name}?updateMask.fieldPaths=audience`, {
+      const patchUrl = new URL(`https://firestore.googleapis.com/v1/${d.name}`);
+      const fields = {};
+      if (!d.fields?.audience) { fields.audience = { stringValue: "everyone" }; patchUrl.searchParams.append("updateMask.fieldPaths", "audience"); }
+      if (!d.fields?.profileVisibility) { fields.profileVisibility = { stringValue: "everyone" }; patchUrl.searchParams.append("updateMask.fieldPaths", "profileVisibility"); }
+      const patch = await fetch(patchUrl, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: { audience: { stringValue: "everyone" } } })
+        body: JSON.stringify({ fields })
       });
       if (!patch.ok) throw new Error(`Post ${d.name.split("/").pop()} আপডেট হয়নি: ${patch.status} ${await patch.text()}`);
       return true;
@@ -34,4 +38,4 @@ do {
   pageToken = data.nextPageToken || "";
 } while (pageToken);
 
-console.log(`পুরোনো পোস্ট পরীক্ষা: ${checked}টি। সবার জন্য দৃশ্যমান হিসেবে আপডেট: ${migrated}টি।`);
+console.log(`পুরোনো পোস্ট পরীক্ষা: ${checked}টি। আগের মতো সবার জন্য দৃশ্যমান হিসেবে আপডেট: ${migrated}টি।`);

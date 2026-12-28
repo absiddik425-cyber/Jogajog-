@@ -3,7 +3,7 @@ import {onAuthStateChanged,getUser} from "./auth.js";
 import * as C from "./chat.js";
 import * as W from "./webrtc.js";
 import * as G from "./groupcall.js";
-import {canMessageUser} from "./privacy.js?v=privacy-controls-v2-20261228";
+import {canMessageUser} from "./privacy.js?v=privacy-controls-v3-20261228";
 import {collection,doc,setDoc,query,where,onSnapshot,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$("#inboxApp");let me=null,chats=[],people=new Map(),currentPeer=null,currentGroup=null,messages=[],unsubs=[],history=[],callKind="direct",incomingUnsub=null,localStream=null,remoteStream=null,ringTimer=null;

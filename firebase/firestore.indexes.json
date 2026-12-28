@@ -5,7 +5,7 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "audience",
+          "fieldPath": "uid",
           "order": "ASCENDING"
         },
         {
@@ -19,7 +19,11 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "uid",
+          "fieldPath": "audience",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "profileVisibility",
           "order": "ASCENDING"
         },
         {

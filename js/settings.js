@@ -2,6 +2,7 @@ import {auth} from "./firebase.js";
 import {EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const $=s=>document.querySelector(s), dialog=$("#settingsDialog"), status=$("#settingsStatus");
 function say(message){if(status)status.textContent=message}
+$("#openSettingsMobile")?.addEventListener("click",()=>$("#openSettings")?.click());
 $("#openSettings")?.addEventListener("click",()=>{if(!auth.currentUser)say("সেটিংস দেখতে ও পরিবর্তন করতে আগে লগইন করুন।");else say("আপনার সেটিংস");dialog.showModal()});
 $("#closeSettings")?.addEventListener("click",()=>dialog.close());
 $("#resetPassword")?.addEventListener("click",async()=>{const u=auth.currentUser;if(!u?.email){say("আগে ইমেইল দিয়ে লগইন করুন।");return}try{await sendPasswordResetEmail(auth,u.email);say("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।")}catch(e){say("লিংক পাঠানো যায়নি: "+(e.code||e.message))}});

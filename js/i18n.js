@@ -1410,8 +1410,10 @@ function translateNode(node){
   for(const attr of attrs){if(!node.hasAttribute(attr))continue;if(!(attr in saved))saved[attr]=node.getAttribute(attr);
    const original=saved[attr];node.setAttribute(attr,(dictionaries[language]||{})[original]||original)}
  }
- if((node.matches("button,input[type=button],input[type=submit]"))&&node.hasAttribute("value")){
+ if(node.nodeType===Node.ELEMENT_NODE&&(node.matches("button,input[type=button],input[type=submit]"))&&node.hasAttribute("value")){
+   const saved=attrOriginals.get(node)||{};
    if(!("value" in saved))saved.value=node.getAttribute("value");
+   attrOriginals.set(node,saved);
    const original=saved.value;node.setAttribute("value",(dictionaries[language]||{})[original]||original);
   }
   for(const child of node.childNodes)translateNode(child);

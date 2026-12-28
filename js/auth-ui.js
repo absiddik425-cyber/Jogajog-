@@ -28,10 +28,10 @@ dialog.innerHTML=`<div class="auth-wrap">
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>
-<label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" required>
-<label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+<label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" placeholder="আপনার ইমেইল ঠিকানা" required>
+<label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="আপনার পাসওয়ার্ড" required>
 <div class="auth-row"><button class="auth-submit" id="authSubmit" type="submit">লগইন</button><button class="auth-switch" id="authToggle" type="button">নতুন অ্যাকাউন্ট</button></div>
-</form><div id="authStatus" role="status"></div>
+</form><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
 </div>`;
 document.body.append(dialog);
 
@@ -138,4 +138,14 @@ style.textContent += `
 .auth-switch{background:#e9f5ed}
 #authStatus{text-align:center;min-height:24px}
 @media(min-width:700px){#authDialog{background:radial-gradient(circle at 50% 12%,#d6f0df 0,transparent 44%),linear-gradient(145deg,#e8f6ec,#fff)}.auth-wrap{min-height:100dvh;justify-content:center}}
+.auth-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;background:#edf3ef;border:1px solid #dce8df;border-radius:18px}
+.auth-row button{min-width:0;border-radius:14px}
+.auth-submit{background:linear-gradient(110deg,#07863e,#00652f)}
+.auth-switch{background:transparent;color:#24392c}
+.auth-switch:hover{background:#fff}
+.auth-footer{margin:clamp(24px,6vh,48px) -22px -28px;padding:18px 12px calc(18px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(170deg,#07863e 0 72%,#e51d25 72% 79%,#006331 79%);color:#fff;font-size:13px;font-weight:700;letter-spacing:.2px}
+.auth-footer-globe{font-size:17px;vertical-align:-2px;margin-right:5px}
+.auth-footer i{font-style:normal;padding:0 5px;color:#ffdbdd}
+@media(min-width:700px){.auth-footer{margin-left:-48px;margin-right:-48px}}
+
 `;

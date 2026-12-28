@@ -1436,6 +1436,68 @@ Object.assign(dictionaries.fr, {
  "পরিবর্তন সংরক্ষণ":"Enregistrer les modifications"
 });
 
+
+Object.assign(dictionaries.ar, {
+ "JOGAJOG ব্যবহারকারী":"مستخدم JOGAJOG","♥ লাইক":"♥ إعجاب","একটি ভিডিও ফাইল নির্বাচন করুন":"اختر ملف فيديو",
+ "ভিডিও যোগ হয়েছে। চাইলে ক্যাপশন লিখে পোস্ট করুন।":"تمت إضافة الفيديو. يمكنك كتابة تعليق قبل النشر.",
+ "আগে লগইন করুন":"سجّل الدخول أولاً","প্রকাশ হচ্ছে…":"جارٍ النشر…","পোস্ট অনলাইনে প্রকাশ হয়েছে।":"تم نشر المنشور عبر الإنترنت.",
+ "পোস্ট প্রকাশ হয়নি:":"تعذّر نشر المنشور:","লাইক দিতে লগইন করুন":"سجّل الدخول للإعجاب",
+ "কমেন্টে লাইক দেওয়া যায়নি:":"تعذّر الإعجاب بالتعليق:","রিপ্লাই দিতে লগইন করুন":"سجّل الدخول للرد",
+ "আপনার রিপ্লাই লিখুন":"اكتب ردك","রিপ্লাই দেওয়া যায়নি:":"تعذّر إرسال الرد:",
+ "আপনার পোস্টে লাইক দিয়েছেন":"أعجب بمنشورك","লাইক সরানো হয়েছে":"تمت إزالة الإعجاب","লাইক দেওয়া হয়েছে":"تم تسجيل الإعجاب",
+ "লাইক দেওয়া যায়নি:":"تعذّر تسجيل الإعجاب:","মন্তব্য করতে লগইন করুন":"سجّل الدخول للتعليق",
+ "আপনাকে Follow করেন":"يتابعك","Unfollow করা হয়েছে":"تم إلغاء المتابعة","Follow করা হয়েছে":"تمت المتابعة",
+ "Follow পরিবর্তন হয়নি:":"لم يتغير إعداد المتابعة:","তালিকা লোড হচ্ছে…":"جارٍ تحميل القائمة…",
+ "এই তালিকায় এখনো কেউ নেই।":"لا يوجد أحد في هذه القائمة بعد.","আপনি Follow করছেন":"أنت تتابعه",
+ "প্রোফাইল দেখুন":"عرض الملف الشخصي","সার্চ করা যায়নি। লগইন ও Firestore Rules পরীক্ষা করুন।":"تعذّر البحث. تحقّق من تسجيل الدخول وقواعد Firestore.",
+ "স্টোরি লোড হয়নি:":"تعذّر تحميل القصة:","স্টোরি দিতে আগে লগইন করুন":"سجّل الدخول لنشر قصة",
+ "ভিডিও স্টোরি ১০০ MB-এর কম হতে হবে":"يجب أن يكون حجم فيديو القصة أقل من 100 ميغابايت",
+ "পোস্ট দেখতে আগে লগইন করুন।":"سجّل الدخول لعرض المنشورات.","সেটিংস দেখতে আগে লগইন করুন।":"سجّل الدخول لعرض الإعدادات.",
+ "সেটিংস লোড হচ্ছে…":"جارٍ تحميل الإعدادات…","আপনার সেটিংস লোড হয়েছে।":"تم تحميل إعداداتك.",
+ "সেটিংস লোড হয়নি:":"تعذّر تحميل الإعدادات:","আগে লগইন করুন।":"سجّل الدخول أولاً.",
+ "গোপনীয়তা সেটিংস নিরাপদভাবে সংরক্ষিত হয়েছে।":"تم حفظ إعدادات الخصوصية بأمان.",
+ "সংরক্ষণ হয়নি:":"تعذّر الحفظ:","আগে ইমেইল দিয়ে লগইন করুন।":"سجّل الدخول باستخدام بريدك الإلكتروني أولاً.",
+ "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।":"تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+ "লিংক পাঠানো যায়নি:":"تعذّر إرسال الرابط:","নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।":"يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف.",
+ "লগইন করা আছে":"تم تسجيل الدخول","লগইন / নতুন অ্যাকাউন্ট":"تسجيل الدخول / حساب جديد",
+ "ইনবক্স ব্যবহার করতে আগে লগইন করুন":"سجّل الدخول لاستخدام صندوق الوارد","JOGAJOG-এ":"على JOGAJOG",
+ "কল শুরু হয়নি:":"تعذّر بدء المكالمة:","কল রিসিভ হয়নি:":"تعذّر الرد على المكالمة:",
+ "আরও চ্যাট সেটিংস পরবর্তী ধাপে যুক্ত হবে":"ستُضاف إعدادات دردشة أخرى لاحقًا",
+ "নোটিফিকেশন দেখতে আগে লগইন করুন।":"سجّل الدخول لعرض الإشعارات.",
+ "নোটিফিকেশন লোড হয়নি:":"تعذّر تحميل الإشعارات:","সংযোগ সমস্যা":"مشكلة في الاتصال",
+ "স্টোরি তৈরি":"إنشاء قصة","আপনি Follow করছেন":"أنت تتابع"
+});
+Object.assign(dictionaries.fr, {
+ "JOGAJOG ব্যবহারকারী":"Utilisateur JOGAJOG","♥ লাইক":"♥ J’aime","একটি ভিডিও ফাইল নির্বাচন করুন":"Sélectionnez un fichier vidéo",
+ "ভিডিও যোগ হয়েছে। চাইলে ক্যাপশন লিখে পোস্ট করুন।":"Vidéo ajoutée. Vous pouvez ajouter une légende avant de publier.",
+ "আগে লগইন করুন":"Connectez-vous d’abord","প্রকাশ হচ্ছে…":"Publication en cours…","পোস্ট অনলাইনে প্রকাশ হয়েছে।":"Publication mise en ligne.",
+ "পোস্ট প্রকাশ হয়নি:":"Échec de la publication :","লাইক দিতে লগইন করুন":"Connectez-vous pour aimer",
+ "কমেন্টে লাইক দেওয়া যায়নি:":"Impossible d’aimer le commentaire :","রিপ্লাই দিতে লগইন করুন":"Connectez-vous pour répondre",
+ "আপনার রিপ্লাই লিখুন":"Écrivez votre réponse","রিপ্লাই দেওয়া যায়নি:":"Impossible d’envoyer la réponse :",
+ "আপনার পোস্টে লাইক দিয়েছেন":"a aimé votre publication","লাইক সরানো হয়েছে":"J’aime retiré","লাইক দেওয়া হয়েছে":"J’aime ajouté",
+ "লাইক দেওয়া যায়নি:":"Impossible d’ajouter J’aime :","মন্তব্য করতে লগইন করুন":"Connectez-vous pour commenter",
+ "আপনাকে Follow করেন":"Vous suit","Unfollow করা হয়েছে":"Désabonnement effectué","Follow করা হয়েছে":"Abonnement effectué",
+ "Follow পরিবর্তন হয়নি:":"Le suivi n’a pas été modifié :","তালিকা লোড হচ্ছে…":"Chargement de la liste…",
+ "এই তালিকায় এখনো কেউ নেই।":"Personne dans cette liste pour le moment.","আপনি Follow করছেন":"Vous suivez",
+ "প্রোফাইল দেখুন":"Voir le profil","সার্চ করা যায়নি। লগইন ও Firestore Rules পরীক্ষা করুন।":"Recherche impossible. Vérifiez la connexion et les règles Firestore.",
+ "স্টোরি লোড হয়নি:":"Impossible de charger la story :","স্টোরি দিতে আগে লগইন করুন":"Connectez-vous pour publier une story",
+ "ভিডিও স্টোরি ১০০ MB-এর কম হতে হবে":"La vidéo de la story doit faire moins de 100 Mo",
+ "পোস্ট দেখতে আগে লগইন করুন।":"Connectez-vous pour voir les publications.","সেটিংস দেখতে আগে লগইন করুন।":"Connectez-vous pour voir les paramètres.",
+ "সেটিংস লোড হচ্ছে…":"Chargement des paramètres…","আপনার সেটিংস লোড হয়েছে।":"Vos paramètres ont été chargés.",
+ "সেটিংস লোড হয়নি:":"Impossible de charger les paramètres :","আগে লগইন করুন।":"Connectez-vous d’abord.",
+ "গোপনীয়তা সেটিংস নিরাপদভাবে সংরক্ষিত হয়েছে।":"Les paramètres de confidentialité ont été enregistrés en toute sécurité.",
+ "সংরক্ষণ হয়নি:":"Échec de l’enregistrement :","আগে ইমেইল দিয়ে লগইন করুন।":"Connectez-vous d’abord avec votre adresse e-mail.",
+ "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।":"Le lien de réinitialisation a été envoyé à votre adresse e-mail.",
+ "লিংক পাঠানো যায়নি:":"Impossible d’envoyer le lien :","নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।":"Le nouveau mot de passe doit comporter au moins 8 caractères.",
+ "লগইন করা আছে":"Connecté","লগইন / নতুন অ্যাকাউন্ট":"Connexion / Nouveau compte",
+ "ইনবক্স ব্যবহার করতে আগে লগইন করুন":"Connectez-vous pour utiliser la boîte de réception","JOGAJOG-এ":"sur JOGAJOG",
+ "কল শুরু হয়নি:":"Impossible de démarrer l’appel :","কল রিসিভ হয়নি:":"Impossible de répondre à l’appel :",
+ "আরও চ্যাট সেটিংস পরবর্তী ধাপে যুক্ত হবে":"D’autres paramètres de discussion seront ajoutés ultérieurement",
+ "নোটিফিকেশন দেখতে আগে লগইন করুন।":"Connectez-vous pour consulter les notifications.",
+ "নোটিফিকেশন লোড হয়নি:":"Impossible de charger les notifications :","সংযোগ সমস্যা":"Problème de connexion",
+ "স্টোরি তৈরি":"Créer une story","আপনি Follow করছেন":"Vous suivez"
+});
+
 const names={bn:"বাংলা",en:"English",ur:"اردو",hi:"हिन्दी","zh-CN":"中文（简体）",ar:"العربية",fr:"Français"};
 const supported=Object.keys(dictionaries), originals=new WeakMap(), attrOriginals=new WeakMap();
 const attrs=["placeholder","aria-label","title","alt"];

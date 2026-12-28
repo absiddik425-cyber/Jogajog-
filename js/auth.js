@@ -20,6 +20,14 @@ export async function getUser(uid){
   await updateDoc(doc(db,'users',uid),{email:deleteField(),updatedAt:serverTimestamp()});
   delete data.email;
  }
+ // Remove any legacy email accidentally stored in the public searchable directory.
+ if(auth.currentUser?.uid===uid){
+  const directoryRef=doc(db,'userDirectory',uid);
+  const directorySnap=await getDoc(directoryRef);
+  if(directorySnap.exists() && directorySnap.data().email){
+   await updateDoc(directoryRef,{email:deleteField(),updatedAt:serverTimestamp()});
+  }
+ }
  const publicData={name:data.name||auth.currentUser?.displayName||'ব্যবহারকারী',nameLower:(data.nameLower||data.name||auth.currentUser?.displayName||'ব্যবহারকারী').toLocaleLowerCase(),about:data.about||'',...(data.photo?{photo:data.photo}:{}),updatedAt:serverTimestamp()};
  await setDoc(doc(db,'userDirectory',uid),publicData,{merge:true});
  return {uid,...data};

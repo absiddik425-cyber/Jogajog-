@@ -8,7 +8,7 @@ export async function createNotification(uid,{type,targetId,text,id}){
  await setDoc(doc(db,"notifications",uid,"items",notificationId),{
   actorUid:me.uid,actorName:actor.name||me.displayName||"JOGAJOG ব্যবহারকারী",actorPhoto:actor.photo||"",
   type,targetId,text:String(text||"নতুন আপডেট"),createdAt:serverTimestamp(),read:false
- }));
+ });
 }
 
 const $=s=>document.querySelector(s);

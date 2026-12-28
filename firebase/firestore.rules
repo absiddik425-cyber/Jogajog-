@@ -82,6 +82,14 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
+      function canReadParentPost() {
+        let post = get(/databases/$(database)/documents/posts/$(postId)).data;
+        return signedIn() && (
+          post.uid == request.auth.uid
+          || follows(post.uid, request.auth.uid)
+          || (post.audience == 'everyone' && post.profileVisibility == 'everyone')
+        );
+      }
       allow read: if signedIn() && (
         resource.data.uid == request.auth.uid
         || follows(resource.data.uid, request.auth.uid)
@@ -108,8 +116,8 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       match /likes/{userId} {
-        allow read: if signedIn();
-        allow create: if signedIn() && request.auth.uid == userId
+        allow read: if canReadParentPost();
+        allow create: if canReadParentPost() && request.auth.uid == userId
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt is timestamp;
@@ -117,8 +125,8 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == userId;
       }
       match /comments/{commentId} {
-        allow read: if signedIn();
-        allow create: if signedIn()
+        allow read: if canReadParentPost();
+        allow create: if canReadParentPost()
           && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','createdAt'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.authorName is string
@@ -130,15 +138,15 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp;
         allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
         match /likes/{userId} {
-          allow read: if signedIn();
-          allow create: if signedIn() && request.auth.uid == userId
+          allow read: if canReadParentPost();
+          allow create: if canReadParentPost() && request.auth.uid == userId
             && request.resource.data.uid == request.auth.uid;
           allow delete: if signedIn() && request.auth.uid == userId;
           allow update: if false;
         }
         match /replies/{replyId} {
-          allow read: if signedIn();
-          allow create: if signedIn()
+          allow read: if canReadParentPost();
+          allow create: if canReadParentPost()
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.text is string
             && request.resource.data.text.size() > 0

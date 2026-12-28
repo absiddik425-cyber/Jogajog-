@@ -16,7 +16,7 @@ onAuthStateChanged(auth,user=>refreshVerification(user));
 $("#verifyEmail")?.addEventListener("click",async()=>{
  const u=auth.currentUser;if(!u?.email){say("আগে ইমেইল দিয়ে লগইন করুন।");return}
  try{await reload(u);if(auth.currentUser?.emailVerified){say("আপনার ইমেইল আগে থেকেই যাচাই করা হয়েছে।");await refreshVerification();return}
- await sendEmailVerification(auth.currentUser);say("যাচাই লিংক আপনার লগইন ইমেইলে পাঠানো হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন。");
+ await sendEmailVerification(u);say("ইমেইল যাচাইয়ের লিংক পাঠানো হয়েছে। এটি পাসওয়ার্ড রিসেট লিংক নয়। Gmail-এর Inbox ও Spam দেখুন।");
  }catch(e){say("যাচাই লিংক পাঠানো যায়নি: "+(e.code||e.message))}
 });
 $("#closeSettings")?.addEventListener("click",()=>dialog.close());

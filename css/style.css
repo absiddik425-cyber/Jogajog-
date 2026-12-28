@@ -154,3 +154,22 @@ dialog{border-radius:20px}
 .welcome-skip{position:absolute;right:16px;bottom:16px;z-index:3;padding:8px 13px;border:1px solid #ffffff70;border-radius:20px;color:#fff;background:#004b2a66;font-size:13px}
 @media(max-width:600px){.welcome-flag-scene{inset:0 0 28%}.welcome-flag-pole{left:2.5%;top:7%;height:77%;width:8px}.welcome-flag{top:10%;left:4%;width:96vw;height:48vw}.welcome-brand-art{margin-top:20vh}.welcome-symbol{transform:scale(.9);margin-bottom:0}.welcome-loading{bottom:8%}}
 @media(prefers-reduced-motion:reduce){.welcome-flag,.welcome-spinner{animation:none}.welcome-screen{transition:none}}
+
+/* Comment actions and public follow profiles */
+.comment-item{margin:10px 0;padding:9px 10px;background:#f4f8f5;border:1px solid #e4eee7;border-radius:12px}
+.comment-line{display:flex;align-items:flex-start;gap:8px}
+.comment-bubble{min-width:0;flex:1;background:#eaf2ec;border-radius:12px;padding:7px 10px;line-height:1.55;overflow-wrap:anywhere}
+.comment-author,.post-author-link{padding:0;color:#087a43;font-weight:700;text-align:left}
+.comment-tools{display:flex;gap:14px;flex-wrap:wrap;padding:4px 0 0 39px}
+.comment-tools button{font-size:12px;color:#65766a;padding:2px 0}
+.comment-tools button.liked,.follows-you{color:#087a43;font-weight:700}
+.comment-replies{padding-left:38px}
+.comment-reply{font-size:12px;background:#fff;border-left:2px solid #0b9957;margin-top:5px;padding:5px 8px;border-radius:5px;overflow-wrap:anywhere}
+.profile-public-head{display:flex;align-items:center;gap:12px}
+.profile-public-head .post-author{min-width:0}
+.follow-counts{display:flex;gap:18px;border-top:1px solid #e5eee7;margin-top:14px;padding-top:12px}
+.follow-counts button{color:#087a43;font-weight:700}
+.follow-list-open small,.follow-person small{display:block;color:#087a43;font-size:11px}
+.follow-person{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px;border-bottom:1px solid #edf2ee}
+.follow-person span{display:block}
+.follow-toggle{white-space:nowrap}

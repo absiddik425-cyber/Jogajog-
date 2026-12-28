@@ -182,3 +182,24 @@ html[dir="rtl"] .fake-input,html[dir="rtl"] input,html[dir="rtl"] textarea{ text
 html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 @media(max-width:1050px){html[dir="rtl"] .layout{grid-template-columns:220px minmax(0,1fr)}}
 @media(max-width:760px){html[dir="rtl"] .layout{display:block}}
+
+
+/* Reference-matched splash screen: Bangladesh flag, red-green identity, memorial silhouette. */
+.welcome-screen{background:radial-gradient(ellipse at 50% 46%,#b8f4ca 0%,#25a85f 48%,#003e24 100%)}
+.welcome-flag-scene{inset:0 0 18%;background:linear-gradient(180deg,#063b25aa 0%,#18a75b22 58%,#003b20aa 100%)}
+.welcome-horizon{height:30%;background:linear-gradient(180deg,#0c693c00 0%,#07502f 45%,#032b1c 100%);clip-path:polygon(0 56%,12% 50%,24% 57%,38% 43%,51% 55%,67% 39%,82% 51%,100% 34%,100% 100%,0 100%)}
+.welcome-horizon:before{content:"";position:absolute;left:0;right:0;bottom:0;height:85%;background:linear-gradient(180deg,#064b2b00,#063b27 45%,#032c1e);clip-path:polygon(0 100%,0 65%,18% 60%,27% 67%,37% 60%,47% 68%,56% 57%,65% 66%,75% 55%,86% 65%,100% 56%,100% 100%)}
+.welcome-brand-art{margin-top:13vh;padding-top:18px}
+.welcome-brand-art p{margin-top:12px}
+.welcome-loading{bottom:5.5%}
+.welcome-skip{display:none}
+@media(max-width:600px){
+ .welcome-flag-scene{inset:0 0 22%}
+ .welcome-flag{top:8%;left:4%;width:94vw;height:47vw}
+ .welcome-brand-art{margin-top:18vh;padding-inline:12px}
+ .welcome-symbol{transform:scale(.88);margin-bottom:-2px}
+ .welcome-brand-art h1{font-size:clamp(39px,11vw,54px)}
+ .welcome-brand-art strong{font-size:clamp(30px,8vw,39px)}
+ .welcome-brand-art p{font-size:clamp(18px,5vw,23px)}
+ .welcome-loading{bottom:6%}
+}

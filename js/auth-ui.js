@@ -94,11 +94,11 @@ onAuthStateChanged(auth,async user=>{
   let profile=null;
   try{profile=await getUser(user.uid)}catch{}
   open.innerHTML=profile?.photo?'<img alt="প্রোফাইল ছবি" src="'+profile.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(profile?.name||user.displayName||"আমার অ্যাকাউন্ট").slice(0,12);
-  open.title=user.email||"লগইন করা আছে";
+  open.title=profile?.name||"আমার অ্যাকাউন্ট";
   document.querySelectorAll(".user-actions>.avatar,.left-sidebar .profile-short .avatar,.composer .avatar,#postDialog .post-head .avatar").forEach(el=>{if(profile?.photo){el.innerHTML='<img alt="প্রোফাইল ছবি" src="'+profile.photo+'" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">';el.style.padding="0";el.style.overflow="hidden"}else el.textContent=(profile?.name||user.displayName||"আ").charAt(0)});
   document.dispatchEvent(new CustomEvent("jogajog:auth-changed"));
   open.onclick=async()=>{
-   const choice=confirm((profile?.name||user.email)+"\nলগআউট করতে চান?");
+   const choice=confirm((profile?.name||"আপনার অ্যাকাউন্ট")+"\nলগআউট করতে চান?");
    if(choice){try{await logout()}catch(err){alert(err.message)}}
   };
  }else{

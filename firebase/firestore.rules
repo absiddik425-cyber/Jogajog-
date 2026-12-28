@@ -207,12 +207,12 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.members
         && request.resource.data.members.size() >= 2
         && request.resource.data.members.size() <= 8
-        && (request.resource.data.type == 'group'
+        && (('type' in request.resource.data && request.resource.data.type == 'group')
           || (request.resource.data.members.size() == 2
             && canMessage(request.resource.data.members[0] == request.auth.uid
               ? request.resource.data.members[1] : request.resource.data.members[0])));
       allow read: if isConversationMember(resource.data)
-        && (resource.data.type == 'group' || !blockedEither(resource.data.members[0], resource.data.members[1]));
+        && (('type' in resource.data && resource.data.type == 'group') || !blockedEither(resource.data.members[0], resource.data.members[1]));
       allow update: if isConversationMember(resource.data)
         && request.resource.data.members == resource.data.members
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText','lastAt','lastFrom','unread','typing']);
@@ -220,11 +220,11 @@ service cloud.firestore {
       match /messages/{messageId} {
         function parentData() { return get(/databases/$(database)/documents/conversations/$(conversationId)).data; }
         allow read: if isConversationMember(parentData())
-          && (parentData().type == 'group' || !blockedEither(parentData().members[0], parentData().members[1]));
+          && (('type' in parentData() && parentData().type == 'group') || !blockedEither(parentData().members[0], parentData().members[1]));
         allow create: if isConversationMember(parentData())
           && request.resource.data.from == request.auth.uid
           && request.resource.data.at is int
-          && (parentData().type == 'group'
+          && (('type' in parentData() && parentData().type == 'group')
             || canMessage(parentData().members[0] == request.auth.uid
               ? parentData().members[1] : parentData().members[0]));
         allow update: if isConversationMember(parentData())

@@ -2,7 +2,7 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,query,orderBy,limit,getDocs,addDoc,doc,getDoc,setDoc,deleteDoc,serverTimestamp,startAt,endAt,Timestamp,writeBatch,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {uploadMedia} from "./cloudinary.js";
-import {getPrivacySettings,canViewProfile,canReadPost} from "./privacy.js?v=privacy-controls-v2-20261228";
+import {getPrivacySettings,canViewProfile,canReadPost} from "./privacy.js?v=privacy-controls-v3-20261228";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // Keep notification failures isolated from core posting, media, story, like and comment features.
 async function createNotification(...args){try{const notifications=await import("./notifications.js");return await notifications.createNotification(...args)}catch(error){console.warn("Notification module unavailable; core social features remain active.",error)}}

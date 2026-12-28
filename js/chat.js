@@ -2,7 +2,7 @@ import {collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,ge
 import {auth,db} from "./firebase.js";
 import {uploadMedia} from "./cloudinary.js";
 import {createNotification} from "./notifications.js";
-import {canMessageUser} from "./privacy.js?v=privacy-controls-v2-20261228";
+import {canMessageUser} from "./privacy.js?v=privacy-controls-v3-20261228";
 const cid=(a,b)=>[a,b].sort().join('_');
 let cur=null,subs=[],lastTyp=0;
 export const opts={receipts:true};

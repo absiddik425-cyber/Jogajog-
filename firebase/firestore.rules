@@ -84,11 +84,11 @@ service cloud.firestore {
     match /posts/{postId} {
       allow read: if signedIn() && (
         resource.data.uid == request.auth.uid
-        || resource.data.audience == 'everyone'
-        || (resource.data.audience == 'followers' && follows(resource.data.uid, request.auth.uid))
+        || follows(resource.data.uid, request.auth.uid)
+        || (resource.data.audience == 'everyone' && resource.data.profileVisibility == 'everyone')
       );
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','mediaUrl','mediaType','bgColor','audience','likes','commentsCount','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','mediaUrl','mediaType','bgColor','audience','profileVisibility','likes','commentsCount','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.authorName is string
         && request.resource.data.authorName.size() <= 80
@@ -100,6 +100,7 @@ service cloud.firestore {
         && request.resource.data.bgColor is string
         && request.resource.data.bgColor.size() <= 100
         && request.resource.data.audience in ['everyone','followers']
+        && request.resource.data.profileVisibility in ['everyone','followers']
         && request.resource.data.createdAt is timestamp
         && request.resource.data.likes is list
         && request.resource.data.likes.size() == 0

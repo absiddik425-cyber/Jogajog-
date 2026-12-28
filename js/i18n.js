@@ -1225,9 +1225,172 @@ dictionaries.fr = {
   "Followers": "Abonnés",
   "Following": "Abonnements"
 };
+
+/* Complete common interface coverage for Arabic and French. User-written
+   posts, comments, messages, names and profile biographies remain untouched. */
+Object.assign(dictionaries.ar, {
+ "JOGAJOG-এ স্বাগতম":"مرحبًا بك في JOGAJOG",
+ "আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।":"سجّل الدخول إلى حسابك أو أنشئ حسابًا جديدًا.",
+ "আপনার অ্যাকাউন্টে প্রবেশ করুন।":"سجّل الدخول إلى حسابك.",
+ "নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।":"أنشئ حسابًا جديدًا في JOGAJOG.",
+ "আপনার নাম":"اسمك",
+ "ইমেইল":"البريد الإلكتروني",
+ "পাসওয়ার্ড":"كلمة المرور",
+ "অ্যাকাউন্ট খুলুন":"إنشاء حساب",
+ "নতুন অ্যাকাউন্ট":"حساب جديد",
+ "আগে থেকেই অ্যাকাউন্ট আছে?":"لديك حساب بالفعل؟",
+ "অপেক্ষা করুন…":"يرجى الانتظار…",
+ "অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন!":"تم إنشاء الحساب وتسجيل الدخول بنجاح!",
+ "লগইন সফল হয়েছে!":"تم تسجيل الدخول بنجاح!",
+ "স্বাগতম · পরিচিত হোন নতুন মানুষের সঙ্গে":"مرحبًا · تعرّف على أشخاص جدد",
+ "স্বাগতম JOGAJOG যোগাযোগে! এখানে বন্ধুদের সঙ্গে যুক্ত থাকুন, আপনার মুহূর্ত শেয়ার করুন এবং নতুন কমিউনিটি খুঁজে নিন। 🇧🇩":"مرحبًا بك في JOGAJOG! تواصل مع الأصدقاء وشارك لحظاتك واكتشف مجتمعات جديدة. 🇧🇩",
+ "যোগাযোগ · একসাথে এগিয়ে চলি":"تواصل · لنتقدم معًا",
+ "সবার সাথে, সব সময়":"مع الجميع، في كل وقت",
+ "এগিয়ে যান":"متابعة",
+ "Connecting...":"جارٍ الاتصال...",
+ "৩টি মন্তব্য":"٣ تعليقات",
+ "♡ লাইক":"♡ إعجاب",
+ "▢ মন্তব্য":"▢ تعليق",
+ "↗ শেয়ার":"↗ مشاركة",
+ "জনপ্রিয় বিষয় ও হ্যাশট্যাগ এখানে দেখা যাবে।":"ستظهر الموضوعات الشائعة والوسوم هنا.",
+ "বিজ্ঞাপন ও পেজ ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।":"ستُضاف الإعلانات وإدارة الصفحات في مرحلة لاحقة.",
+ "গোপনীয়তা · শর্তাবলি · সহায়তা":"الخصوصية · الشروط · المساعدة",
+ "অনুসরণ":"متابعة",
+ "Follow খুঁজুন":"اكتشف أشخاصًا لمتابعتهم",
+ "0 Followers":"0 متابع",
+ "0 Following":"0 يتابعهم",
+ "About · আমার সম্পর্কে":"حول · نبذة عني",
+ "ছবি":"الصور",
+ "পোস্টে কিছু লিখুন অথবা ছবি/ভিডিও যোগ করুন":"اكتب شيئًا أو أضف صورة/فيديو",
+ "এই ডিভাইসে সংরক্ষিত":"محفوظ على هذا الجهاز",
+ "এখনো কোনো পোস্ট নেই। আপনার প্রথম পোস্ট তৈরি করুন।":"لا توجد منشورات بعد. أنشئ أول منشور لك.",
+ "পোস্টটি এই ডিভাইসে সংরক্ষিত হয়েছে। অনলাইনে প্রকাশ করতে অ্যাকাউন্ট ও সার্ভার সংযোগ লাগবে।":"تم حفظ المنشور على هذا الجهاز. يلزم حساب واتصال بالخادم لنشره عبر الإنترنت.",
+ "পোস্ট মুছে ফেলা হয়েছে":"تم حذف المنشور",
+ "পোস্টের লেখা কপি হয়েছে":"تم نسخ نص المنشور",
+ "এই পোস্টটি মুছে ফেলবেন?":"هل تريد حذف هذا المنشور؟",
+ "আপনি:":"أنت:",
+ "ইনবক্স লোড হচ্ছে…":"جارٍ تحميل صندوق الوارد…",
+ "নাম":"الاسم",
+ "ইনকামিং কল":"مكالمة واردة",
+ "আপনাকে কল করা হচ্ছে":"هناك مكالمة واردة إليك",
+ "ভিডিও কল":"مكالمة فيديو",
+ "অডিও কল":"مكالمة صوتية",
+ "সংযুক্ত":"متصل",
+ "কল করা হচ্ছে…":"جارٍ إجراء المكالمة…",
+ "গ্রুপ কল":"مكالمة جماعية",
+ "গ্রুপ কলে সংযুক্ত":"متصل بالمكالمة الجماعية",
+ "মেসেজ পাঠানো যায়নি: ":"تعذّر إرسال الرسالة: ",
+ "ফাইল পাঠানো যায়নি: ":"تعذّر إرسال الملف: ",
+ "খোঁজা যায়নি: ":"تعذّر البحث: ",
+ "নতুন চ্যাট":"محادثة جديدة",
+ "ব্যবহারকারী":"مستخدم",
+ "নতুন চ্যাট বাটনে চাপ দিয়ে নাম খুঁজুন।":"اضغط على زر محادثة جديدة وابحث عن اسم.",
+ "এখনো কিছু নেই।":"لا يوجد شيء حتى الآن.",
+ "মেসেজ মুছে ফেলা হয়েছে":"تم حذف الرسالة",
+ "ফাইল":"ملف",
+ "কমেন্ট":"تعليق",
+ "লাইক":"إعجاب",
+ "রিপ্লে":"رد",
+ "উত্তর দিন":"رد",
+ "ফলো করুন":"متابعة",
+ "ফলো করা হচ্ছে":"تتابعه",
+ "আনফলো":"إلغاء المتابعة",
+ "ফলোয়ার":"المتابعون",
+ "ফলোয়িং":"يتابعهم",
+ "কে আপনাকে বন্ধু অনুরোধ পাঠাতে পারবে":"من يمكنه إرسال طلب متابعة إليك",
+ "কে আপনাকে মেসেজ করতে পারবে":"من يمكنه مراسلتك",
+ "বন্ধুর বন্ধুরা":"أصدقاء الأصدقاء",
+ "কেউ নয়":"لا أحد",
+ "মেসেজে Seen/পড়ার রসিদ চালু রাখুন":"تفعيل إشعارات قراءة الرسائل",
+ "ইমেইল দিয়ে আমাকে খুঁজে পাওয়া যাবে":"السماح بالعثور عليّ عبر البريد الإلكتروني",
+ "পাসওয়ার্ড পরিবর্তন":"تغيير كلمة المرور",
+ "ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠান":"إرسال رابط إعادة تعيين كلمة المرور إلى البريد",
+ "শক্তিশালী, অন্য কোথাও ব্যবহার করেন না—এমন পাসওয়ার্ড ব্যবহার করুন।":"استخدم كلمة مرور قوية لا تستخدمها في مواقع أخرى.",
+ "সাদা":"أبيض","লাল":"أحمر","কমলা":"برتقالي","হলুদ":"أصفر","সবুজ":"أخضر","নীল":"أزرق","বেগুনি":"بنفسجي","গোলাপি":"وردي","নীল বেগুনি":"أزرق وبنفسجي","সবুজ কমলা":"أخضر وبرتقالي"
+});
+Object.assign(dictionaries.fr, {
+ "JOGAJOG-এ স্বাগতম":"Bienvenue sur JOGAJOG",
+ "আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।":"Connectez-vous à votre compte ou créez-en un nouveau.",
+ "আপনার অ্যাকাউন্টে প্রবেশ করুন।":"Connectez-vous à votre compte.",
+ "নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।":"Créez un nouveau compte JOGAJOG.",
+ "আপনার নাম":"Votre nom",
+ "ইমেইল":"E-mail",
+ "পাসওয়ার্ড":"Mot de passe",
+ "অ্যাকাউন্ট খুলুন":"Créer un compte",
+ "নতুন অ্যাকাউন্ট":"Nouveau compte",
+ "আগে থেকেই অ্যাকাউন্ট আছে?":"Vous avez déjà un compte ?",
+ "অপেক্ষা করুন…":"Veuillez patienter…",
+ "অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন!":"Compte créé et connexion réussie !",
+ "লগইন সফল হয়েছে!":"Connexion réussie !",
+ "স্বাগতম · পরিচিত হোন নতুন মানুষের সঙ্গে":"Bienvenue · Rencontrez de nouvelles personnes",
+ "স্বাগতম JOGAJOG যোগাযোগে! এখানে বন্ধুদের সঙ্গে যুক্ত থাকুন, আপনার মুহূর্ত শেয়ার করুন এবং নতুন কমিউনিটি খুঁজে নিন। 🇧🇩":"Bienvenue sur JOGAJOG ! Restez en contact avec vos amis, partagez vos moments et découvrez de nouvelles communautés. 🇧🇩",
+ "যোগাযোগ · একসাথে এগিয়ে চলি":"Connectons-nous · Avançons ensemble",
+ "সবার সাথে, সব সময়":"Avec tous, à tout moment",
+ "এগিয়ে যান":"Continuer",
+ "Connecting...":"Connexion en cours…",
+ "৩টি মন্তব্য":"3 commentaires",
+ "♡ লাইক":"♡ J’aime",
+ "▢ মন্তব্য":"▢ Commenter",
+ "↗ শেয়ার":"↗ Partager",
+ "জনপ্রিয় বিষয় ও হ্যাশট্যাগ এখানে দেখা যাবে।":"Les sujets populaires et les hashtags apparaîtront ici.",
+ "বিজ্ঞাপন ও পেজ ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।":"Les publicités et la gestion des pages seront ajoutées ultérieurement.",
+ "গোপনীয়তা · শর্তাবলি · সহায়তা":"Confidentialité · Conditions · Aide",
+ "অনুসরণ":"Suivre",
+ "Follow খুঁজুন":"Découvrir des comptes à suivre",
+ "0 Followers":"0 abonné",
+ "0 Following":"0 abonnement",
+ "About · আমার সম্পর্কে":"À propos · À mon sujet",
+ "ছবি":"Photos",
+ "পোস্টে কিছু লিখুন অথবা ছবি/ভিডিও যোগ করুন":"Écrivez quelque chose ou ajoutez une photo/vidéo",
+ "এই ডিভাইসে সংরক্ষিত":"Enregistré sur cet appareil",
+ "এখনো কোনো পোস্ট নেই। আপনার প্রথম পোস্ট তৈরি করুন।":"Aucune publication pour le moment. Créez votre première publication.",
+ "পোস্টটি এই ডিভাইসে সংরক্ষিত হয়েছে। অনলাইনে প্রকাশ করতে অ্যাকাউন্ট ও সার্ভার সংযোগ লাগবে।":"La publication a été enregistrée sur cet appareil. Un compte et une connexion au serveur sont nécessaires pour la publier en ligne.",
+ "পোস্ট মুছে ফেলা হয়েছে":"Publication supprimée",
+ "পোস্টের লেখা কপি হয়েছে":"Texte de la publication copié",
+ "এই পোস্টটি মুছে ফেলবেন?":"Voulez-vous supprimer cette publication ?",
+ "আপনি:":"Vous :",
+ "ইনবক্স লোড হচ্ছে…":"Chargement de la boîte de réception…",
+ "ইনকামিং কল":"Appel entrant",
+ "আপনাকে কল করা হচ্ছে":"Vous recevez un appel",
+ "ভিডিও কল":"Appel vidéo",
+ "অডিও কল":"Appel audio",
+ "সংযুক্ত":"Connecté",
+ "কল করা হচ্ছে…":"Appel en cours…",
+ "গ্রুপ কল":"Appel de groupe",
+ "গ্রুপ কলে সংযুক্ত":"Connecté à l’appel de groupe",
+ "মেসেজ পাঠানো যায়নি: ":"Impossible d’envoyer le message : ",
+ "ফাইল পাঠানো যায়নি: ":"Impossible d’envoyer le fichier : ",
+ "খোঁজা যায়নি: ":"Recherche impossible : ",
+ "নতুন চ্যাট":"Nouvelle discussion",
+ "ব্যবহারকারী":"Utilisateur",
+ "নতুন চ্যাট বাটনে চাপ দিয়ে নাম খুঁজুন।":"Appuyez sur Nouvelle discussion et recherchez un nom.",
+ "এখনো কিছু নেই।":"Rien pour le moment.",
+ "মেসেজ মুছে ফেলা হয়েছে":"Message supprimé",
+ "ফাইল":"Fichier",
+ "কমেন্ট":"Commentaire",
+ "লাইক":"J’aime",
+ "রিপ্লে":"Répondre",
+ "উত্তর দিন":"Répondre",
+ "ফলো করুন":"Suivre",
+ "ফলো করা হচ্ছে":"Abonné",
+ "আনফলো":"Ne plus suivre",
+ "ফলোয়ার":"Abonnés",
+ "ফলোয়িং":"Abonnements",
+ "কে আপনাকে বন্ধু অনুরোধ পাঠাতে পারবে":"Qui peut vous envoyer une demande de suivi",
+ "কে আপনাকে মেসেজ করতে পারবে":"Qui peut vous envoyer des messages",
+ "বন্ধুর বন্ধুরা":"Amis d’amis",
+ "কেউ নয়":"Personne",
+ "মেসেজে Seen/পড়ার রসিদ চালু রাখুন":"Activer les confirmations de lecture",
+ "ইমেইল দিয়ে আমাকে খুঁজে পাওয়া যাবে":"Autoriser la recherche par e-mail",
+ "পাসওয়ার্ড পরিবর্তন":"Modifier le mot de passe",
+ "ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠান":"Envoyer un lien de réinitialisation par e-mail",
+ "শক্তিশালী, অন্য কোথাও ব্যবহার করেন না—এমন পাসওয়ার্ড ব্যবহার করুন।":"Utilisez un mot de passe robuste et unique.",
+ "সাদা":"Blanc","লাল":"Rouge","কমলা":"Orange","হলুদ":"Jaune","সবুজ":"Vert","নীল":"Bleu","বেগুনি":"Violet","গোলাপি":"Rose","নীল বেগুনি":"Bleu et violet","সবুজ কমলা":"Vert et orange"
+});
+
 const names={bn:"বাংলা",en:"English",ur:"اردو",hi:"हिन्दी","zh-CN":"中文（简体）",ar:"العربية",fr:"Français"};
 const supported=Object.keys(dictionaries), originals=new WeakMap(), attrOriginals=new WeakMap();
-const attrs=["placeholder","aria-label","title"];
+const attrs=["placeholder","aria-label","title","alt"];
 const excluded=".post-text,.post-content,.comment-text,.message-bubble,.inbox-message,.story-caption,[data-user-content],.user-generated,.profile-name,.author-name,.post>p,.comments p,.inbox-bubble,.story:not(.create-story) b,.story-viewer-meta b,.post-author b,.inbox-row-info b,.inbox-row-info small,.inbox-chat-title b,#profileName,#profileAbout";
 let language="bn",observer;
 function translateNode(node){
@@ -1247,7 +1410,11 @@ function translateNode(node){
   for(const attr of attrs){if(!node.hasAttribute(attr))continue;if(!(attr in saved))saved[attr]=node.getAttribute(attr);
    const original=saved[attr];node.setAttribute(attr,(dictionaries[language]||{})[original]||original)}
  }
- for(const child of node.childNodes)translateNode(child);
+ if((node.matches("button,input[type=button],input[type=submit]"))&&node.hasAttribute("value")){
+   if(!("value" in saved))saved.value=node.getAttribute("value");
+   const original=saved.value;node.setAttribute("value",(dictionaries[language]||{})[original]||original);
+  }
+  for(const child of node.childNodes)translateNode(child);
 }
 function setLanguage(next){
  language=supported.includes(next)?next:"bn";
@@ -1263,7 +1430,14 @@ function t(key){return (dictionaries[language]||{})[key]||key}
 window.JOGAJOG_I18N={setLanguage,getLanguage:()=>language,t,supported:[...supported],names};
 function init(){
  const select=document.getElementById("languageSelect");let saved="bn";
- try{saved=localStorage.getItem("jogajog-language")||"bn"}catch{}
+ try{saved=localStorage.getItem("jogajog-language")||""}catch{}
+ if(!saved){
+  const locales=[...(navigator.languages||[]),navigator.language||""].map(x=>String(x).toLowerCase());
+  const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{return ""}})();
+  if(locales.some(x=>x.startsWith("ar"))||tz==="Asia/Riyadh"||tz==="Asia/Kuwait"||tz==="Asia/Qatar"||tz==="Asia/Bahrain"||tz==="Asia/Dubai"||tz==="Asia/Muscat")saved="ar";
+  else if(locales.some(x=>x.startsWith("fr"))||tz==="Europe/Paris")saved="fr";
+  else saved="bn";
+ }
  if(select){select.value=supported.includes(saved)?saved:"bn";select.addEventListener("change",()=>setLanguage(select.value))}
  setLanguage(saved);
  observer=new MutationObserver(records=>{for(const r of records){if(r.type==="characterData")translateNode(r.target);else for(const n of r.addedNodes)translateNode(n)}});

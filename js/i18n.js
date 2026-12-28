@@ -1528,29 +1528,29 @@ function translateNode(node){
   }
   for(const child of node.childNodes)translateNode(child);
 }
-function setLanguage(next){
+function setLanguage(next,manual=false){
  language=supported.includes(next)?next:"bn";
  document.documentElement.lang=language;
  document.documentElement.dir=(language==="ur"||language==="ar")?"rtl":"ltr";
  
  translateNode(document.body);
  const select=document.getElementById("languageSelect");if(select&&select.value!==language)select.value=language;
- try{localStorage.setItem("jogajog-language",language)}catch{}
+ try{localStorage.setItem("jogajog-language",language);if(manual)localStorage.setItem("jogajog-language-manual","1")}catch{}
  document.dispatchEvent(new CustomEvent("jogajog:language-changed",{detail:{language}}));
 }
 function t(key){return (dictionaries[language]||{})[key]||key}
 window.JOGAJOG_I18N={setLanguage,getLanguage:()=>language,t,supported:[...supported],names};
 function init(){
- const select=document.getElementById("languageSelect");let saved="bn";
- try{saved=localStorage.getItem("jogajog-language")||""}catch{}
- if(!saved){
+ const select=document.getElementById("languageSelect");let saved="bn",manual=false;
+ try{saved=localStorage.getItem("jogajog-language")||"bn";manual=localStorage.getItem("jogajog-language-manual")==="1"}catch{}
+ if(!manual){
   const locales=[...(navigator.languages||[]),navigator.language||""].map(x=>String(x).toLowerCase());
   const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{return ""}})();
   if(locales.some(x=>x.startsWith("ar"))||tz==="Asia/Riyadh"||tz==="Asia/Kuwait"||tz==="Asia/Qatar"||tz==="Asia/Bahrain"||tz==="Asia/Dubai"||tz==="Asia/Muscat")saved="ar";
   else if(locales.some(x=>x.startsWith("fr"))||tz==="Europe/Paris")saved="fr";
-  else saved="bn";
+  else if(!supported.includes(saved))saved="bn";
  }
- if(select){select.value=supported.includes(saved)?saved:"bn";select.addEventListener("change",()=>setLanguage(select.value))}
+ if(select){select.value=supported.includes(saved)?saved:"bn";select.addEventListener("change",()=>setLanguage(select.value,true))}
  setLanguage(saved);
  observer=new MutationObserver(records=>{for(const r of records){if(r.type==="characterData")translateNode(r.target);else for(const n of r.addedNodes)translateNode(n)}});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});

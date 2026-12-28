@@ -91,12 +91,12 @@
 <script>
 (()=>{const screen=document.getElementById("welcomeScreen");if(!screen)return;let finished=false;const finish=()=>{if(finished)return;finished=true;screen.classList.add("welcome-hidden");setTimeout(()=>screen.remove(),450)};document.getElementById("skipWelcome")?.addEventListener("click",finish);window.addEventListener("load",()=>setTimeout(finish,2600),{once:true});setTimeout(finish,6500)})();
 </script>
-<script type="module" src="js/social.js?v=privacy-controls-20261228"></script><script type="module" src="js/inbox.js"></script>
+<script type="module" src="js/social.js?v=privacy-controls-v2-20261228"></script><script type="module" src="js/inbox.js"></script>
 <div id="notificationDialog" class="notification-dialog" role="dialog" aria-modal="true" hidden style="position:fixed;inset:12vh 3vw auto;margin:auto;border:0;border-radius:16px;padding:0;width:min(94vw,430px);max-height:75vh;overflow:auto;box-shadow:0 16px 55px #102b1a35;background:#fff;z-index:10000;color:#173326"><div class="notification-head"><b>নোটিফিকেশন</b><button type="button" id="notificationClose" onclick="document.getElementById('notificationDialog').hidden=true">×</button></div><div id="notificationItems"><p class="notification-empty">নোটিফিকেশন লোড হচ্ছে…</p></div></div>
 <script type="module" src="js/notifications.js?v=notification-auth-retry-20261227"></script>
 <script type="module" src="js/auth-ui.js?v=hide-login-email-20261228"></script>
 <script type="module" src="js/settings.js?v=verified-state-refresh-20261228"></script>
-<script type="module" src="js/privacy.js?v=privacy-controls-20261228"></script>
+<script type="module" src="js/privacy.js?v=privacy-controls-v2-20261228"></script>
 <script type="module" src="js/profile.js?v=about-expanded-20261228"></script><script>(()=>{const d=document.getElementById("settingsDialog");const open=()=>{if(!d||d.open)return;try{if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","")}catch(e){d.setAttribute("open","")}};document.getElementById("openSettings")?.addEventListener("click",open);document.getElementById("openSettingsMobile")?.addEventListener("click",open);document.getElementById("closeSettings")?.addEventListener("click",()=>{if(d?.open)d.close();else d?.removeAttribute("open")})})();</script>
 <script src="js/i18n.js?v=full-locale-ar-fr-20261228"></script>
 </body></html>

@@ -173,3 +173,12 @@ dialog{border-radius:20px}
 .follow-person{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px;border-bottom:1px solid #edf2ee}
 .follow-person span{display:block}
 .follow-toggle{white-space:nowrap}
+
+/* Arabic and Urdu right-to-left layout */
+html[dir="rtl"] body{direction:rtl;text-align:right}
+html[dir="rtl"] .layout{direction:rtl;grid-template-columns:265px minmax(0,650px) 245px}
+html[dir="rtl"] .side-link,html[dir="rtl"] .right-card button{text-align:right}
+html[dir="rtl"] .fake-input,html[dir="rtl"] input,html[dir="rtl"] textarea{ text-align:right }
+html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
+@media(max-width:1050px){html[dir="rtl"] .layout{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:760px){html[dir="rtl"] .layout{display:block}}

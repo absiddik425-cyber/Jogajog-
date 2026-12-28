@@ -17,7 +17,7 @@ export function close(){subs.forEach(u=>u());subs=[];cur=null}
 async function seen(ds,cr){const me=auth.currentUser.uid,un=ds.filter(d=>d.data().from!==me&&!d.data().seen);if(!un.length)return;
 if(opts.receipts)await Promise.all(un.map(d=>updateDoc(d.ref,{seen:true}).catch(()=>{})));
 await updateDoc(cr,{[`unread.${me}`]:0}).catch(()=>{})}
-export async function send({text='',file,replyTo}){const me=auth.currentUser.uid,{id,peer}=cur;if(!cur)throw new Error('আগে একটি চ্যাট খুলুন');if(!cur.group&&peer?.uid&&!await canMessageUser(peer.uid))throw new Error('এই ব্যবহারকারী শুধু Followers-এর মেসেজ গ্রহণ করেন, অথবা আপনাদের মধ্যে Block চালু আছে।');const members=[...(cur.members||[me,peer.uid])].sort();let media=null;
+export async function send({text='',file,replyTo}){const me=auth.currentUser.uid;if(!cur)throw new Error('আগে একটি চ্যাট খুলুন');const {id,peer}=cur;if(!cur.group&&peer?.uid&&!await canMessageUser(peer.uid))throw new Error('এই ব্যবহারকারী শুধু Followers-এর মেসেজ গ্রহণ করেন, অথবা আপনাদের মধ্যে Block চালু আছে।');const members=[...(cur.members||[me,peer.uid])].sort();let media=null;
 if(file){const uploaded=await uploadMedia(file,{uid:me,kind:'chat'});media={url:uploaded.secure_url,name:file.name,type:file.type}}
 const at=Date.now();
 const unread={};members.filter(uid=>uid!==me).forEach(uid=>unread[uid]=increment(1));

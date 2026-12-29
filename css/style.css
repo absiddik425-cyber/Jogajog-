@@ -203,3 +203,16 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
  .welcome-brand-art p{font-size:clamp(18px,5vw,23px)}
  .welcome-loading{bottom:6%}
 }
+
+/* Facebook-style seven post reactions */
+.reaction-wrap{position:relative;display:inline-flex;align-items:center;gap:2px}
+.post-actions .like-btn{font-weight:700;min-width:76px}
+.post-actions .like-btn.liked{color:#087a43}
+.reaction-menu-trigger{padding:7px 8px!important;border-radius:8px!important;color:#52675a;font-weight:800}
+.reaction-menu{position:absolute;z-index:20;left:0;bottom:calc(100% + 8px);display:flex;align-items:center;gap:4px;padding:7px 9px;background:#fff;border:1px solid #e2eae4;border-radius:28px;box-shadow:0 8px 26px #102b1a24;opacity:0;visibility:hidden;transform:translateY(8px) scale(.94);transform-origin:bottom left;transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.reaction-wrap:hover .reaction-menu,.reaction-wrap:focus-within .reaction-menu,.reaction-wrap.reaction-menu-open .reaction-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.reaction-option{width:37px;height:37px;padding:2px!important;border-radius:50%!important;background:transparent;font-size:25px;line-height:1;transition:transform .14s ease,background .14s ease}
+.reaction-option:hover,.reaction-option:focus-visible{background:#f0f6f1!important;transform:translateY(-7px) scale(1.2)}
+.reaction-summary{display:inline-flex;align-items:center;gap:5px}
+.reaction-stack{font-size:15px;letter-spacing:-3px}
+@media(max-width:520px){.reaction-menu{gap:1px;padding:6px;max-width:calc(100vw - 45px)}.reaction-option{width:34px;height:34px;font-size:22px}.reaction-menu-trigger{padding-inline:5px!important}}

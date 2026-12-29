@@ -216,3 +216,10 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 .reaction-summary{display:inline-flex;align-items:center;gap:5px}
 .reaction-stack{font-size:15px;letter-spacing:-3px}
 @media(max-width:520px){.reaction-menu{gap:1px;padding:6px;max-width:calc(100vw - 45px)}.reaction-option{width:34px;height:34px;font-size:22px}.reaction-menu-trigger{padding-inline:5px!important}}
+
+
+/* Inline comment composer */
+.comment-composer{display:flex;align-items:flex-end;gap:8px;margin:10px 0 4px;padding:8px;background:#f4f8f5;border:1px solid #dce9df;border-radius:14px}
+.comment-input{flex:1;min-width:0;min-height:40px;max-height:120px;resize:vertical;border:0;outline:none;background:#fff;border-radius:10px;padding:10px 12px;font:inherit;color:#173326}
+.comment-send-btn{flex-shrink:0;background:#087a43;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.comment-send-btn:disabled{opacity:.55;cursor:wait}

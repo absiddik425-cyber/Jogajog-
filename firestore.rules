@@ -118,10 +118,16 @@ service cloud.firestore {
       match /likes/{userId} {
         allow read: if canReadParentPost();
         allow create: if canReadParentPost() && request.auth.uid == userId
-          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.keys().hasOnly(['uid','reaction','createdAt','updatedAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.createdAt is timestamp;
-        allow update: if false;
+          && request.resource.data.reaction in ['like','love','care','haha','wow','sad','angry']
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.updatedAt is timestamp;
+        allow update: if canReadParentPost() && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reaction','updatedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.reaction in ['like','love','care','haha','wow','sad','angry']
+          && request.resource.data.updatedAt is timestamp;
         allow delete: if signedIn() && request.auth.uid == userId;
       }
       match /comments/{commentId} {

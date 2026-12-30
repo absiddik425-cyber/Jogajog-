@@ -162,6 +162,60 @@ service cloud.firestore {
       }
     }
 
+
+    match /reels/{reelId} {
+      function canReadParentReel() {
+        let reel = get(/databases/$(database)/documents/reels/$(reelId)).data;
+        return signedIn() && (
+          reel.uid == request.auth.uid
+          || follows(reel.uid, request.auth.uid)
+          || (reel.audience == 'everyone' && reel.profileVisibility == 'everyone')
+        );
+      }
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || follows(resource.data.uid, request.auth.uid)
+        || (resource.data.audience == 'everyone' && resource.data.profileVisibility == 'everyone')
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','caption','videoUrl','mediaType','audience','profileVisibility','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
+        && (!('authorPhoto' in request.resource.data) || request.resource.data.authorPhoto is string)
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 2000
+        && request.resource.data.videoUrl is string
+        && request.resource.data.mediaType.matches('video/.*')
+        && request.resource.data.audience in ['everyone','followers']
+        && request.resource.data.profileVisibility in ['everyone','followers']
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      match /likes/{userId} {
+        allow read: if canReadParentReel();
+        allow create: if canReadParentReel() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == userId;
+        allow update: if false;
+      }
+      match /comments/{commentId} {
+        allow read: if canReadParentReel();
+        allow create: if canReadParentReel()
+          && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.authorPhoto is string
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
     match /stories/{storyId} {
       allow read: if signedIn();
       allow create: if signedIn()

@@ -235,3 +235,23 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 .post-actions .like-btn{color:#087a43!important;font-weight:700}
 .reaction-wrap:hover .reaction-menu,.reaction-wrap:focus-within .reaction-menu{opacity:0;visibility:hidden;transform:translateY(8px) scale(.94)}
 .reaction-wrap.reaction-menu-open .reaction-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+
+/* JOGAJOG Reels */
+.reels-page{max-width:680px;margin:16px auto;padding:0 10px 30px}
+.reels-heading h2{margin:8px 0 4px;color:#087a43}.reels-heading p{margin:0 0 14px;color:#65766a}
+.reel-upload-card{display:grid;gap:10px;background:#fff;border:1px solid #e3ece5;border-radius:14px;padding:15px;margin-bottom:18px}
+.reel-upload-card label{font-weight:700;color:#244b35}.reel-upload-card input[type=file]{max-width:100%}
+.reel-upload-card textarea{width:100%;min-height:70px;border:1px solid #dce8df;border-radius:10px;padding:10px;font:inherit}
+.reel-preview video{display:block;max-width:100%;max-height:280px;border-radius:10px}
+.reel-upload-card button{justify-self:start;padding:10px 16px;border-radius:10px}
+.reels-feed{display:grid;gap:18px}
+.reel-card{overflow:hidden;background:#fff;border:1px solid #e4ece6;border-radius:16px;box-shadow:0 5px 18px #163b2410}
+.reel-video-wrap{background:#101712;display:flex;justify-content:center;max-height:76vh}
+.reel-video-wrap video{display:block;width:100%;max-height:76vh;aspect-ratio:9/16;object-fit:contain;background:#101712}
+.reel-info{padding:12px 14px}
+.reel-author{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.reel-author img,.reel-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}.reel-avatar{display:grid;place-items:center;background:#e6f4ea;color:#087a43;font-weight:700}.reel-author small{color:#748178;margin-left:auto;font-size:11px}
+.reel-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0}
+.reel-actions{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid #edf2ee;padding-top:9px}.reel-actions button{color:#42594a;font-weight:600}.reel-actions .reel-like.active{color:#087a43}
+.reel-comments{margin-top:9px}.reel-comment{display:flex;gap:8px;padding:5px 0;font-size:13px}.reel-comment span{overflow-wrap:anywhere}
+.reel-comment-form{display:flex;gap:7px;margin-top:8px}.reel-comment-form input{min-width:0;flex:1;border:1px solid #dce8df;border-radius:20px;padding:9px 12px}.reel-comment-form button{color:#087a43;font-weight:700}
+@media(max-width:600px){.reels-page{padding:0 4px 20px}.reel-card{border-radius:12px}.reel-video-wrap video{max-height:70vh}.reel-upload-card{padding:12px}}

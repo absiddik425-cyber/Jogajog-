@@ -163,6 +163,30 @@ service cloud.firestore {
     }
 
 
+    // In-app shares: allow own posts or posts that are public to everyone.
+    match /sharedPosts/{shareId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','postId','sharerName','sharerPhoto','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.postId is string
+        && request.resource.data.sharerName is string
+        && request.resource.data.sharerName.size() > 0
+        && request.resource.data.sharerName.size() <= 80
+        && request.resource.data.sharerPhoto is string
+        && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId))
+        && (
+          get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.uid == request.auth.uid
+          || (
+            get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.audience == 'everyone'
+            && get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.profileVisibility == 'everyone'
+          )
+        );
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     match /reels/{reelId} {
       function canReadParentReel() {
         let reel = get(/databases/$(database)/documents/reels/$(reelId)).data;

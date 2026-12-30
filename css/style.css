@@ -255,3 +255,9 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 .reel-comments{margin-top:9px}.reel-comment{display:flex;gap:8px;padding:5px 0;font-size:13px}.reel-comment span{overflow-wrap:anywhere}
 .reel-comment-form{display:flex;gap:7px;margin-top:8px}.reel-comment-form input{min-width:0;flex:1;border:1px solid #dce8df;border-radius:20px;padding:9px 12px}.reel-comment-form button{color:#087a43;font-weight:700}
 @media(max-width:600px){.reels-page{padding:0 4px 20px}.reel-card{border-radius:12px}.reel-video-wrap video{max-height:70vh}.reel-upload-card{padding:12px}}
+
+
+/* In-app shared-post attribution and separate external link sharing. */
+.share-attribution{display:flex;align-items:center;gap:5px;padding:2px 2px 10px;color:#637568;font-size:13px;font-weight:600}
+.share-attribution button{padding:0;color:#087a43;font-weight:700}
+.post-actions .external-share-btn{color:#52675a;font-weight:600}

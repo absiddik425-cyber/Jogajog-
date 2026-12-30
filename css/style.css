@@ -261,3 +261,139 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 .share-attribution{display:flex;align-items:center;gap:5px;padding:2px 2px 10px;color:#637568;font-size:13px;font-weight:600}
 .share-attribution button{padding:0;color:#087a43;font-weight:700}
 .post-actions .external-share-btn{color:#52675a;font-weight:600}
+
+
+/* JOGAJOG approved Bangladesh-flag reference design — visual layer only */
+:root{
+ --green:#087a43;--green2:#079447;--deep-green:#045b31;--red:#e51d25;
+ --bg:#f5f8f6;--line:#e3ece6;--ink:#17291f;--muted:#68786e;
+}
+html{scroll-behavior:smooth}
+body{background:#f4f7f5;color:var(--ink)}
+.topbar{background:#fff;border-bottom:2px solid #0b8c48;box-shadow:0 3px 14px #0b512315}
+.brand-symbol{filter:drop-shadow(0 2px 3px #063d201c)}
+.brand>span:last-child>b{color:#075f36}
+.brand>span:last-child>small{color:#075f36;font-weight:800}
+.search{background:#f5f8f6;border:1px solid #e0ebe3}
+.search span{color:#0a8745}
+.nav-icon.active{color:#087a43;border-color:#087a43}
+#notificationBtn{background:#087a43!important}
+.primary{background:linear-gradient(100deg,#07863e,#05652f);border-radius:24px}
+.left-sidebar,.right-card,.stories,.composer,.post,.profile-page,.reel-upload-card,.reel-card{
+ background:#fff;border:1px solid #e2ebe5;box-shadow:0 3px 14px #143d250b;border-radius:16px
+}
+.side-link.selected,.side-link:hover{background:#e8f6ec;color:#087a43}
+.story-photo{outline:2px solid #078d45}
+.story-photo.plus{background:#e5f5e9;color:#087a43}
+.fake-input{background:#f3f7f4;border:1px solid #e6eee8}
+.post-actions{border-top:1px solid #edf2ee;margin-top:8px}
+.post-actions button{color:#344d3d}
+.post-actions .like-btn{color:#087a43!important}
+.profile-cover{background:linear-gradient(135deg,#045b31,#079447 55%,#e51d25)}
+.profile-avatar-wrap{box-shadow:0 2px 10px #102b1a22}
+.settings-dialog,.inbox-dialog{border:1px solid #dce9df}
+.mobile-nav{border-top:2px solid #087a43}
+.mobile-nav button.active{color:#087a43}
+#toast{background:#075f36}
+
+/* Login and signup use the same clean white/green/red identity as the reference. */
+#authDialog{
+ border:2px solid #087a43!important;border-radius:26px!important;
+ background:#fff!important;box-shadow:0 24px 80px #062b1b40!important
+}
+#authDialog .auth-wrap{
+ background:linear-gradient(180deg,#f0faf3 0,#fff 44%)!important;
+ padding:28px 26px 22px!important
+}
+#authDialog .auth-brand{justify-content:center;margin:4px auto 14px}
+#authDialog .auth-brand b{font-size:27px;color:#075f36}
+#authDialog .auth-brand small{font-size:16px;color:#087a43}
+#authDialog .auth-wrap h2{text-align:center;color:#e51d25;font-size:27px}
+#authDialog .auth-wrap p{text-align:center;margin-bottom:18px}
+#authDialog .auth-wrap input{border-radius:24px;background:#fff;padding:13px 16px}
+#authDialog .auth-row{display:grid;grid-template-columns:1fr 1fr}
+#authDialog .auth-submit{border-radius:24px;background:#07863e}
+#authDialog .auth-switch{border-radius:24px;background:#f0f5f1;color:#173326}
+#authDialog .auth-footer{margin:18px -26px -22px;padding:14px 10px;text-align:center;color:#fff;background:linear-gradient(175deg,#07863e 0 78%,#e51d25 78% 88%,#045b31 88%)}
+#authDialog .auth-close{background:#e9f5ec}
+
+/* Profile and reels cards follow the rounded, uncluttered reference style. */
+.profile-main{padding-inline:20px}
+.profile-tabs{justify-content:space-around;color:#4d6355}
+.profile-tabs b{border-bottom:3px solid #087a43;padding-bottom:8px}
+.about-section{border-radius:14px;background:#f9fcfa}
+.reels-heading{background:#fff;border:1px solid #e2ebe5;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.reels-heading h2{color:#087a43}
+.reel-upload-card button{border-radius:24px}
+.reel-card{overflow:hidden}
+.reel-actions{justify-content:space-around}
+
+/* Compact phone layout: brand/search/bell, category tabs, stories and feed. */
+@media(max-width:760px){
+ body{background:#f2f6f3;padding-bottom:70px}
+ .topbar{
+  height:auto;min-height:58px;padding:7px 10px 0;gap:7px;
+  display:flex;flex-wrap:wrap;align-items:center
+ }
+ .brand{order:1;min-width:0;flex:0 0 auto;gap:5px}
+ .brand-symbol{width:36px;height:34px;flex-basis:36px;transform:scale(.82);transform-origin:left center;margin-right:-5px}
+ .brand>span:last-child>b{font-size:15px;line-height:1.1}
+ .brand>span:last-child>small{font-size:10px}
+ .search{order:2;flex:1 1 80px;min-width:50px;max-width:none;height:35px;padding:0 9px}
+ .search input{font-size:12px}
+ .user-actions{order:3;margin-left:auto;gap:5px}
+ .user-actions .language-select{display:block;max-width:65px;height:31px;font-size:10px;padding:0 2px}
+ .user-actions #authOpen,.user-actions #createTop,.user-actions #openInbox,.user-actions>.avatar{display:none!important}
+ #notificationBtn{width:34px;height:34px;flex:0 0 34px}
+ .top-actions{
+  order:4;display:flex;flex:0 0 calc(100% + 20px);width:calc(100% + 20px);
+  height:42px;margin:0 -10px;gap:0;background:#fff;border-top:1px solid #edf2ee;
+  justify-content:space-around
+ }
+ .top-actions .nav-icon{
+  display:grid;place-items:center;flex:1;min-width:0;height:42px;
+  border:0;border-radius:22px;margin:3px 4px;color:#344d3d;
+  background:#f1f4f2;font-size:0;font-weight:700
+ }
+ .top-actions .nav-icon:after{content:attr(aria-label);font-size:13px}
+ .top-actions .nav-icon.active{background:#087a43;color:#fff}
+ .layout{margin:9px auto 0;padding:0 8px}
+ .feed-column{max-width:620px}
+ .stories,.composer,.post{border-radius:14px;margin-bottom:10px}
+ .stories{padding:12px 11px}
+ .section-heading h2,.feed-heading h2{font-size:16px}
+ .story-row{gap:10px}
+ .story{min-width:65px}
+ .story-photo{width:59px;height:59px}
+ .composer{padding:12px}
+ .compose-actions{gap:3px}
+ .compose-actions button{font-size:11px;padding:7px 5px}
+ .post{padding:12px}
+ .post p{font-size:14px;line-height:1.65}
+ .post-actions button{font-size:12px;padding:7px 5px}
+ .mobile-nav{height:64px;padding:4px 2px env(safe-area-inset-bottom);background:#fff}
+ .mobile-nav button{min-width:0;flex:1;font-size:21px}
+ .mobile-nav small{font-size:10px}
+ .profile-page{border-radius:14px}
+ .profile-cover{height:125px}
+ .profile-main{padding:0 12px 14px;gap:10px}
+ .profile-avatar-wrap{width:88px;height:88px;margin-top:-42px}
+ .profile-heading h2{font-size:18px}
+ .profile-main>.primary{font-size:12px;padding:8px 12px}
+ .about-details{grid-template-columns:1fr}
+ .reels-page{padding:0 0 18px}
+ .reels-heading{padding:12px}
+ #authDialog{
+  width:min(94vw,440px)!important;max-height:92vh!important;
+  margin:auto!important;border-radius:24px!important
+ }
+ #authDialog .auth-wrap{padding:24px 20px 20px!important}
+ #authDialog .auth-footer{margin:18px -20px -20px}
+}
+@media(max-width:380px){
+ .brand>span:last-child>b{font-size:13px}
+ .brand>span:last-child>small{font-size:9px}
+ .search{flex-basis:60px}
+ .user-actions .language-select{max-width:56px}
+ .top-actions .nav-icon:after{font-size:11px}
+}

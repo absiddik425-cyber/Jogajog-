@@ -229,3 +229,9 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 #notificationBtn{position:relative;background:#087a43!important;border:1px solid #087a43!important;color:#fff!important;width:40px;height:40px;padding:0;display:grid;place-items:center}
 #notificationBtn .notification-bell-icon{width:21px;height:21px;display:block;fill:#fff}
 #notificationBtn .notification-count{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#e51d25;color:#fff;border:2px solid #fff;font:700 10px/13px Arial,sans-serif;text-align:center}
+
+
+/* Like is green on normal tap; reaction choices appear only after a long press. */
+.post-actions .like-btn{color:#087a43!important;font-weight:700}
+.reaction-wrap:hover .reaction-menu,.reaction-wrap:focus-within .reaction-menu{opacity:0;visibility:hidden;transform:translateY(8px) scale(.94)}
+.reaction-wrap.reaction-menu-open .reaction-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}

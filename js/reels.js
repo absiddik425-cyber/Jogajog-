@@ -41,6 +41,8 @@ async function renderReels(){
    root.append(card);
   }
   if(!reelsCache.length)root.innerHTML='<div class="empty-state">এখনো কোনো রিলস নেই। প্রথম রিলসটি তৈরি করুন।</div>';
+  const sharedId=new URLSearchParams(location.search).get("reel");
+  if(sharedId){const target=[...root.querySelectorAll(".reel-card")].find(el=>el.dataset.reelId===sharedId);if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"center"}));}
  }catch(e){root.innerHTML='<div class="empty-state">রিলস লোড হয়নি: '+safe(e.message)+'<br>Firestore Rules ও Firebase Index পরীক্ষা করুন।</div>'}
 }
 const form=$("#reelUploadForm");
@@ -63,11 +65,11 @@ $("#reelsFeed")?.addEventListener("click",async e=>{
  const card=e.target.closest(".reel-card");if(!card)return;const reel=reelsCache.find(x=>x.id===card.dataset.reelId),user=auth.currentUser;if(!reel)return;
  if(e.target.closest(".reel-like")){if(!user){toast("লাইক দিতে আগে লগইন করুন");return}const ref=doc(db,"reels",reel.id,"likes",user.uid);try{const old=await getDoc(ref);if(old.exists())await deleteDoc(ref);else await setDoc(ref,{uid:user.uid,createdAt:serverTimestamp()});await renderReels()}catch(err){toast("লাইক দেওয়া যায়নি: "+err.message)}}
  else if(e.target.closest(".reel-comment-toggle"))card.querySelector(".reel-comment-form input")?.focus();
- else if(e.target.closest(".reel-share")){const shareUrl=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:"JOGAJOG যোগাযোগের রিলস",text:reel.caption||"একটি রিলস দেখুন",url:shareUrl});else{await navigator.clipboard.writeText(shareUrl);toast("JOGAJOG লিংক কপি হয়েছে")}}catch(err){if(err.name!=="AbortError")toast("শেয়ার করা যায়নি")}}
+ else if(e.target.closest(".reel-share")){const sharePage=new URL(location.href);sharePage.searchParams.set("reel",reel.id);const shareUrl=sharePage.toString();try{if(navigator.share)await navigator.share({title:"JOGAJOG যোগাযোগের রিলস",text:reel.caption||"একটি রিলস দেখুন",url:shareUrl});else{await navigator.clipboard.writeText(shareUrl);toast("JOGAJOG লিংক কপি হয়েছে")}}catch(err){if(err.name!=="AbortError")toast("শেয়ার করা যায়নি")}}
 });
 $("#reelsFeed")?.addEventListener("submit",async e=>{
  const f=e.target.closest(".reel-comment-form");if(!f)return;e.preventDefault();const card=f.closest(".reel-card"),reel=reelsCache.find(x=>x.id===card?.dataset.reelId),user=auth.currentUser,input=f.elements.comment,body=input.value.trim();if(!reel||!user||!body)return;
  const btn=f.querySelector("button");btn.disabled=true;try{const me=await profile(user.uid);await addDoc(collection(db,"reels",reel.id,"comments"),{uid:user.uid,authorName:me.name||user.displayName||"ব্যবহারকারী",authorPhoto:me.photo||"",text:body,createdAt:serverTimestamp()});await renderReels();toast("মন্তব্য প্রকাশিত হয়েছে")}catch(err){toast("মন্তব্য করা যায়নি: "+err.message)}finally{btn.disabled=false}
 });
 window.addEventListener("jogajog:show-reels",renderReels);
-onAuthStateChanged(auth,()=>{if(!$("#reelsPage")?.hidden)renderReels()});
+onAuthStateChanged(auth,()=>{if(new URLSearchParams(location.search).has("reel"))document.querySelector('[data-page="videos"]')?.click();if(!$("#reelsPage")?.hidden)renderReels()});

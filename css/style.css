@@ -223,3 +223,9 @@ html[dir="rtl"] .post-actions,html[dir="rtl"] .compose-actions{direction:rtl}
 .comment-input{flex:1;min-width:0;min-height:40px;max-height:120px;resize:vertical;border:0;outline:none;background:#fff;border-radius:10px;padding:10px 12px;font:inherit;color:#173326}
 .comment-send-btn{flex-shrink:0;background:#087a43;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 .comment-send-btn:disabled{opacity:.55;cursor:wait}
+
+
+/* White notification bell on a green circular button. */
+#notificationBtn{position:relative;background:#087a43!important;border:1px solid #087a43!important;color:#fff!important;width:40px;height:40px;padding:0;display:grid;place-items:center}
+#notificationBtn .notification-bell-icon{width:21px;height:21px;display:block;fill:#fff}
+#notificationBtn .notification-count{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#e51d25;color:#fff;border:2px solid #fff;font:700 10px/13px Arial,sans-serif;text-align:center}

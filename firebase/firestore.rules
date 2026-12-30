@@ -202,6 +202,15 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/conversations/$(request.resource.data.targetId))
             && uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members
             && request.auth.uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members)
+          ||
+          (request.resource.data.type == 'follow'
+            && exists(/databases/$(database)/documents/users/$(uid)/followers/$(request.auth.uid))
+            && request.resource.data.targetId == request.auth.uid)
+          ||
+          (request.resource.data.type == 'story'
+            && exists(/databases/$(database)/documents/stories/$(request.resource.data.targetId))
+            && get(/databases/$(database)/documents/stories/$(request.resource.data.targetId)).data.uid == request.auth.uid
+            && exists(/databases/$(database)/documents/users/$(uid)/following/$(request.auth.uid)))
         );
       allow update: if isOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);

@@ -175,14 +175,7 @@ service cloud.firestore {
         && request.resource.data.sharerName.size() <= 80
         && request.resource.data.sharerPhoto is string
         && request.resource.data.createdAt is timestamp
-        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId))
-        && (
-          get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.uid == request.auth.uid
-          || (
-            get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.audience == 'everyone'
-            && get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.profileVisibility == 'everyone'
-          )
-        );
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }

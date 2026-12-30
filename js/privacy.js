@@ -41,6 +41,17 @@ export async function savePrivacySettings(){
     if(status)status.textContent="গোপনীয়তার মূল সেটিংস সংরক্ষিত হয়েছে, তবে পুরোনো পোস্ট আপডেট হয়নি: "+(postError.code||postError.message);
     return;
    }
+   try{
+    const reels=await getDocs(query(collection(db,"reels"),where("uid","==",user.uid)));
+    for(let i=0;i<reels.docs.length;i+=400){
+     const batch=writeBatch(db);
+     reels.docs.slice(i,i+400).forEach(reel=>batch.update(reel.ref,changedPostSettings));
+     await batch.commit();
+    }
+   }catch(reelError){
+    if(status)status.textContent="গোপনীয়তার মূল সেটিংস সংরক্ষিত হয়েছে, তবে পুরোনো রিলস আপডেট হয়নি: "+(reelError.code||reelError.message);
+    return;
+   }
   }
   if(status)status.textContent="গোপনীয়তার সেটিংস সফলভাবে সংরক্ষণ হয়েছে।";
  }catch(e){

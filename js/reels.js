@@ -72,4 +72,4 @@ $("#reelsFeed")?.addEventListener("submit",async e=>{
  const btn=f.querySelector("button");btn.disabled=true;try{const me=await profile(user.uid);await addDoc(collection(db,"reels",reel.id,"comments"),{uid:user.uid,authorName:me.name||user.displayName||"ব্যবহারকারী",authorPhoto:me.photo||"",text:body,createdAt:serverTimestamp()});await renderReels();toast("মন্তব্য প্রকাশিত হয়েছে")}catch(err){toast("মন্তব্য করা যায়নি: "+err.message)}finally{btn.disabled=false}
 });
 window.addEventListener("jogajog:show-reels",renderReels);
-onAuthStateChanged(auth,()=>{if(new URLSearchParams(location.search).has("reel"))document.querySelector('[data-page="videos"]')?.click();if(!$("#reelsPage")?.hidden)renderReels()});
+onAuthStateChanged(auth,()=>{if(new URLSearchParams(location.search).has("reel"))document.querySelector('[data-page="videos"]')?.click();else if(!$("#reelsPage")?.hidden)renderReels()});

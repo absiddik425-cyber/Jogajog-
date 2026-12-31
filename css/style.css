@@ -401,7 +401,7 @@ body{background:#f4f7f5;color:var(--ink)}
 
 /* Facebook-like colored text posts: background hugs text; actions stay neutral. */
 .post{background:#fff!important}
-.post-text{display:block;width:100%;padding:18px 14px;margin:12px 0;border-radius:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;font-weight:600;min-height:0}
+.post-text{display:inline-block;width:fit-content;max-width:100%;padding:18px 14px;margin:12px 0;border-radius:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;font-weight:600;min-height:0;vertical-align:top}
 .post-media,.post-stats,.post-actions{background:#fff!important}
 .post-color-picker{gap:11px}
 .post-color{width:30px;height:30px;flex-basis:30px}

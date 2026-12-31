@@ -117,24 +117,16 @@ exports.translateText = onCall({
     return {translatedText: cachedText, cached: true, charactersCharged: 0};
   }
 
+  let translatedText;
   try {
     const options = source === "auto" ? {} : {from: source};
     const [translated] = await translator.translate(text, target, options);
-    const translatedText = Array.isArray(translated) ? translated.join("") : String(translated || "");
+    translatedText = Array.isArray(translated) ? translated.join("") : String(translated || "");
     if (!translatedText) throw new Error("Translation provider returned an empty result.");
-
-    await cacheRef.set({
-      status: "complete",
-      sourceLanguage: source,
-      targetLanguage: target,
-      translatedText,
-      characters: count,
-      updatedAt: Timestamp.fromDate(new Date()),
-      expiresAt: Timestamp.fromMillis(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    }, {merge: true});
-
-    return {translatedText, cached: false, charactersCharged: count};
   } catch (error) {
+    // Refund only when the translation provider itself failed. Once Google
+    // returns a translation, keep the reserved characters charged even if
+    // writing the cache fails; this prevents billing from exceeding the cap.
     await db.runTransaction(async (tx) => {
       const [monthSnap, daySnap, cacheSnap] = await Promise.all([
         tx.get(monthRef), tx.get(dayRef), tx.get(cacheRef)
@@ -149,7 +141,24 @@ exports.translateText = onCall({
       }, {merge: true});
       if (cacheSnap.exists && cacheSnap.data().status === "pending") tx.delete(cacheRef);
     });
-    console.error("Translation request failed", {uid, target, error: error.message});
+    console.error("Translation provider failed", {uid, target, error: error.message});
     throw new HttpsError("unavailable", "Translation is temporarily unavailable. The original text is unchanged.");
   }
+
+  // Cache failures must never refund billable characters after Google has
+  // already translated the text. Returning the result is still safe.
+  try {
+    await cacheRef.set({
+      status: "complete",
+      sourceLanguage: source,
+      targetLanguage: target,
+      translatedText,
+      characters: count,
+      updatedAt: Timestamp.fromDate(new Date()),
+      expiresAt: Timestamp.fromMillis(Date.now() + 30 * 24 * 60 * 60 * 1000)
+    }, {merge: true});
+  } catch (cacheError) {
+    console.error("Translation succeeded but cache write failed", {uid, target, error: cacheError.message});
+  }
+  return {translatedText, cached: false, charactersCharged: count};
 });

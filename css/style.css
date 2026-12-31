@@ -423,4 +423,4 @@ body{background:#f4f7f5;color:var(--ink)}
 /* Strictly isolate the colored text panel from every post control area. */
 #posts article.post.card{background-color:#fff!important;background-image:none!important}
 #posts article.post.card>.post-head,#posts article.post.card>.post-media,#posts article.post.card>.post-stats,#posts article.post.card>.post-actions,#posts article.post.card>.comments,#posts article.post.card>.comment-composer{background-color:#fff!important;background-image:none!important}
-#posts article.post.card>.post-text{display:inline-block!important;width:max-content!important;max-width:100%!important}
+#posts article.post.card>.post-text{display:inline-block!important;width:fit-content!important;max-width:100%!important;align-self:flex-start!important;flex:none!important;box-sizing:border-box!important}

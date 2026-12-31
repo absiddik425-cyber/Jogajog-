@@ -80,15 +80,15 @@ async function openRelationships(tab="requests"){
    const rows=await Promise.all(snap.docs.map(async x=>{const p=await getDoc(doc(db,"userDirectory",x.id)),v=p.data()||{};return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e4ebe6">'+(v.photo?'<img src="'+esc(v.photo)+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover">':'<span class="avatar">'+esc((v.name||"আ").charAt(0))+'</span>')+'<b>'+esc(v.name||"ব্যবহারকারী")+'</b><button data-open-friend="'+esc(x.id)+'" style="margin-left:auto;color:#087a43">প্রোফাইল</button></div>'}));body.innerHTML=rows.join("");return;
   }
   const [incoming,outgoing]=await Promise.all([
-   getDocs(query(collection(db,"friendRequests"),where("to","==",currentUser.uid),where("status","==","pending"),orderBy("createdAt","desc"),limit(50))),
-   getDocs(query(collection(db,"friendRequests"),where("from","==",currentUser.uid),where("status","==","pending"),orderBy("createdAt","desc"),limit(50)))
+   getDocs(query(collection(db,"friendRequests"),where("to","==",currentUser.uid),limit(100))),
+   getDocs(query(collection(db,"friendRequests"),where("from","==",currentUser.uid),limit(100)))
   ]);
   let html='<h4>আপনার কাছে আসা অনুরোধ</h4>';
   if(!incoming.size)html+='<p style="color:#718078">নতুন অনুরোধ নেই।</p>';
-  for(const x of incoming.docs){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.fromName||"ব্যবহারকারী")+'</b><button class="primary" data-accept-friend="'+esc(v.from)+'">গ্রহণ</button><button data-reject-friend="'+esc(v.from)+'">বাতিল</button></div>'}
+  for(const x of incoming.docs.filter(x=>x.data().status==="pending")){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.fromName||"ব্যবহারকারী")+'</b><button class="primary" data-accept-friend="'+esc(v.from)+'">গ্রহণ</button><button data-reject-friend="'+esc(v.from)+'">বাতিল</button></div>'}
   html+='<h4>আপনার পাঠানো অনুরোধ</h4>';
   if(!outgoing.size)html+='<p style="color:#718078">পাঠানো অনুরোধ নেই।</p>';
-  for(const x of outgoing.docs){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.toName||"ব্যবহারকারী")+'</b><button data-cancel-friend="'+esc(v.to)+'">অনুরোধ বাতিল</button></div>'}
+  for(const x of outgoing.docs.filter(x=>x.data().status==="pending")){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.toName||"ব্যবহারকারী")+'</b><button data-cancel-friend="'+esc(v.to)+'">অনুরোধ বাতিল</button></div>'}
   body.innerHTML=html;
  }catch(e){body.innerHTML='<p>তালিকা লোড হয়নি: '+esc(e.code||e.message)+'</p>'}
 }

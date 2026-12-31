@@ -88,7 +88,7 @@ async function openRelationships(tab="requests"){
   for(const x of incoming.docs.filter(x=>x.data().status==="pending")){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.fromName||"ব্যবহারকারী")+'</b><button class="primary" data-accept-friend="'+esc(v.from)+'">গ্রহণ</button><button data-reject-friend="'+esc(v.from)+'">বাতিল</button></div>'}
   html+='<h4>আপনার পাঠানো অনুরোধ</h4>';
   if(!outgoing.size)html+='<p style="color:#718078">পাঠানো অনুরোধ নেই।</p>';
-  for(const x of outgoing.docs.filter(x=>x.data().status==="pending")){const v=x.data();html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(v.toName||"ব্যবহারকারী")+'</b><button data-cancel-friend="'+esc(v.to)+'">অনুরোধ বাতিল</button></div>'}
+  for(const x of outgoing.docs.filter(x=>x.data().status==="pending")){const v=x.data();let recipientName=v.toName||"";try{const recipient=await getDoc(doc(db,"userDirectory",v.to));if(recipient.exists())recipientName=recipient.data().name||recipientName}catch(nameError){console.warn("Could not load friend-request recipient name",nameError)}html+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4ebe6"><b style="flex:1">'+esc(recipientName||"ব্যবহারকারী")+'</b><button data-cancel-friend="'+esc(v.to)+'">অনুরোধ বাতিল</button></div>'}
   body.innerHTML=html;
  }catch(e){body.innerHTML='<p>তালিকা লোড হয়নি: '+esc(e.code||e.message)+'</p>'}
 }

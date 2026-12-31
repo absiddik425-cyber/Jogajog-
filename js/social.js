@@ -69,7 +69,7 @@ async function publishStory(file){
   const profileData=prof.exists()?prof.data():{};
   const authorName=profileData.name||(user.displayName||"ব্যবহারকারী");
   const storyRef=await addDoc(collection(db,"stories"),{uid:user.uid,authorName,authorPhoto:profileData.photo||"",mediaUrl:up.secure_url,mediaType:file.type,createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(Date.now()+86400000))});
-  await addDoc(collection(db,"storyHistory"),{uid:user.uid,storyId:storyRef.id,authorName,authorPhoto:profileData.photo||"",mediaUrl:up.secure_url,mediaType:file.type,createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(Date.now()+86400000))});
+  try{await addDoc(collection(db,"storyHistory"),{uid:user.uid,storyId:storyRef.id,authorName,authorPhoto:profileData.photo||"",mediaUrl:up.secure_url,mediaType:file.type,createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(Date.now()+86400000))})}catch(historyError){console.warn("Story archive could not be saved",historyError)}
   try{const followers=await getDocs(collection(db,"users",user.uid,"followers"));await Promise.all(followers.docs.map(d=>createNotification(d.id,{type:"story",targetId:storyRef.id,text:"নতুন Story প্রকাশ করেছেন"}).catch(err=>console.warn("Story notification failed",err))))}catch(err){console.warn("Story notification fanout failed",err)}
   toast("স্টোরি ২৪ ঘণ্টার জন্য প্রকাশিত হয়েছে");await loadStories();
  }catch(e){toast("স্টোরি প্রকাশ হয়নি: "+(e.code||e.message))}

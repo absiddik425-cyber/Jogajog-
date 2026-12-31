@@ -233,6 +233,56 @@ service cloud.firestore {
       }
     }
 
+    // Friend requests are visible only to their sender and recipient.
+    match /friendRequests/{requestId} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from','to','fromName','fromPhoto','status','createdAt','updatedAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromPhoto is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && !blockedEither(request.auth.uid, request.resource.data.to);
+      allow update: if signedIn()
+        && resource.data.to == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['accepted','rejected']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    match /users/{uid}/friends/{friendUid} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
+      allow create: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid)
+        && exists(/databases/$(database)/documents/friendRequests/$(uid + '_' + friendUid))
+        && get(/databases/$(database)/documents/friendRequests/$(uid + '_' + friendUid)).data.status == 'accepted'
+        && exists(/databases/$(database)/documents/friendRequests/$(friendUid + '_' + uid))
+        && get(/databases/$(database)/documents/friendRequests/$(friendUid + '_' + uid)).data.status == 'accepted';
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
+      allow update: if false;
+    }
+
+    // A private archive retains the owner's expired stories for their history page.
+    match /storyHistory/{historyId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','storyId','authorName','authorPhoto','mediaUrl','mediaType','createdAt','expiresAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.storyId is string
+        && request.resource.data.authorName is string
+        && request.resource.data.authorPhoto is string
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaType is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     match /stories/{storyId} {
       allow read: if signedIn();
       allow create: if signedIn()

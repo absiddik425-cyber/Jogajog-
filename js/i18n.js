@@ -19,6 +19,8 @@ const dictionaries = {
     "যোগাযোগে খুঁজুন": "Search JOGAJOG",
     "লগইন": "Log in",
     "JOGAJOG-এ স্বাগতম": "Welcome to JOGAJOG",
+    "ভাষা নির্বাচন করুন": "Select Language",
+    "পাসওয়ার্ড ভুলে গেছেন?": "Forgot Password?",
     "আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।": "Sign in to your account or create a new one.",
     "আপনার অ্যাকাউন্টে প্রবেশ করুন।": "Sign in to your account.",
     "নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।": "Create a new JOGAJOG account.",

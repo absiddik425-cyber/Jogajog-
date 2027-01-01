@@ -1,8 +1,8 @@
 {
-  "name": "jogajog",
+  "name": "jo-messenger",
   "version": "1.0.0",
   "private": true,
-  "description": "Jogajog - যোগাযোগ Android app",
+  "description": "JO Messenger Android app",
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android",

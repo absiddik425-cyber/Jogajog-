@@ -6,9 +6,16 @@ export {onAuthStateChanged};
 export const loginEmail=(email,password)=>signInWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
 export async function signupEmail({name,email,password}){
  const cred=await createUserWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
- await updateProfile(cred.user,{displayName:name.trim()});
- await saveProfile({name:name.trim(),about:''});
- return cred;
+ try{
+  await updateProfile(cred.user,{displayName:name.trim()});
+  await saveProfile({name:name.trim(),about:''});
+  return cred;
+ }catch(error){
+  // Firebase Auth has already created the account. Preserve it and make the
+  // partial-success state explicit so the user is not told to register again.
+  error.accountCreated=true;
+  throw error;
+ }
 }
 export async function getUser(uid){
  const s=await getDoc(doc(db,'users',uid));

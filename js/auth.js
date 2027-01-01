@@ -32,11 +32,20 @@ export async function getUser(uid){
  await setDoc(doc(db,'userDirectory',uid),publicData,{merge:true});
  return {uid,...data};
 }
+export async function setUserLanguage(language){
+ const u=auth.currentUser;if(!u)throw new Error('লগইন করুন');
+ const supported=window.JOGAJOG_I18N?.supported||[];
+ const locale=supported.includes(language)?language:'bn';
+ await setDoc(doc(db,'users',u.uid),{language:locale,updatedAt:serverTimestamp()},{merge:true});
+ await setDoc(doc(db,'userDirectory',u.uid),{language:locale,updatedAt:serverTimestamp()},{merge:true});
+ return locale;
+}
 export async function saveProfile({name,about,file}){
  const u=auth.currentUser;if(!u)throw new Error('লগইন করুন');
  let photo;
  if(file){const uploaded=await uploadMedia(file,{uid:u.uid,kind:'avatar'});photo=uploaded.secure_url}
- const publicData={name,nameLower:name.trim().toLocaleLowerCase(),about:about||'',...(photo&&{photo}),updatedAt:serverTimestamp()};
+ let language='bn';try{language=localStorage.getItem('jogajog-language')||'bn'}catch{};
+ const publicData={name,nameLower:name.trim().toLocaleLowerCase(),about:about||'',language,...(photo&&{photo}),updatedAt:serverTimestamp()};
  await setDoc(doc(db,'users',u.uid),publicData,{merge:true});
  await setDoc(doc(db,'userDirectory',u.uid),publicData,{merge:true});
  await setDoc(doc(db,'users',u.uid,'private','account'),{email:u.email||'',updatedAt:serverTimestamp()},{merge:true});

@@ -1,5 +1,6 @@
 import {loginEmail, signupEmail, logout, onAuthStateChanged, getUser, setUserLanguage} from "./auth.js";
 import {auth} from "./firebase.js";
+import {sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const style = document.createElement("style");
 style.textContent = `
@@ -13,7 +14,7 @@ style.textContent = `
 .auth-row{display:flex;gap:8px;margin-top:16px}
 .auth-row button,.auth-close{border:0;border-radius:12px;padding:12px 15px;font:inherit;cursor:pointer;transition:.18s}
 .auth-submit{background:linear-gradient(135deg,#0b9957,#066638);color:white;flex:1;font-weight:700;box-shadow:0 6px 16px #087a4328}
-.auth-switch{background:#edf5ef;color:#087a43;font-weight:600}
+.auth-switch{background:#edf5ef;color:#087a43;font-weight:600}\n.auth-forgot{display:block;width:100%;margin:12px 0 0;padding:10px;border:0;background:transparent;color:#087a43;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
 .auth-close{float:right;background:#e9f3ec;color:#087a43;font-size:22px;width:38px;height:38px;padding:0}
 #authStatus{font-size:13px;color:#087a43;margin-top:14px;min-height:18px;line-height:1.5}
 `;
@@ -43,6 +44,7 @@ const passInput=dialog.querySelector("#authPassword");
 const submit=dialog.querySelector("#authSubmit");
 const toggle=dialog.querySelector("#authToggle");
 const status=dialog.querySelector("#authStatus");
+const forgot=dialog.querySelector("#authForgot");
 const intro=dialog.querySelector("#authIntro");
 let mode="login";
 
@@ -53,11 +55,20 @@ function setMode(next){
  passInput.autocomplete=mode==="signup"?"new-password":"current-password";
  submit.textContent=mode==="signup"?"অ্যাকাউন্ট খুলুন":"লগইন";
  toggle.textContent=mode==="signup"?"আগে থেকেই অ্যাকাউন্ট আছে?":"নতুন অ্যাকাউন্ট";
+ forgot.hidden=mode!=="login";
  intro.textContent=mode==="signup"?"নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।":"আপনার অ্যাকাউন্টে প্রবেশ করুন।";
  status.textContent="";
 }
 dialog.querySelector("#authClose").addEventListener("click",()=>dialog.close());
 toggle.addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));
+forgot.addEventListener("click",async()=>{
+ const email=emailInput.value.trim().toLowerCase();
+ if(!email){status.textContent="আগে আপনার অ্যাকাউন্টের ইমেইল লিখুন।";emailInput.focus();return;}
+ forgot.disabled=true;status.textContent="রিসেট লিংক পাঠানো হচ্ছে…";
+ try{await sendPasswordResetEmail(auth,email);status.textContent="পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে। Inbox ও Spam ফোল্ডার দেখুন।";}
+ catch(err){const map={"auth/invalid-email":"সঠিক ইমেইল লিখুন।","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};status.textContent=map[err.code]||"রিসেট ইমেইল পাঠানো যায়নি: "+(err.message||"আবার চেষ্টা করুন।");}
+ finally{forgot.disabled=false;}
+});
 
 dialog.querySelector("#authForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -146,7 +157,7 @@ style.textContent += `
 .auth-row{flex-direction:column;margin-top:22px}
 .auth-row button{min-height:48px;font-weight:700}
 .auth-switch{background:#e9f5ed}
-#authStatus{text-align:center;min-height:24px}
+#authStatus{text-align:center;min-height:24px}\n.auth-forgot{margin-top:10px}
 @media(min-width:700px){#authDialog{background:radial-gradient(circle at 50% 12%,#d6f0df 0,transparent 44%),linear-gradient(145deg,#e8f6ec,#fff)}.auth-wrap{min-height:100dvh;justify-content:center}}
 .auth-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;background:#edf3ef;border:1px solid #dce8df;border-radius:18px}
 .auth-row button{min-width:0;border-radius:14px}

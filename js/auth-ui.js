@@ -63,7 +63,7 @@ dialog.querySelector("#authForm").addEventListener("submit",async e=>{
  e.preventDefault();
  submit.disabled=true;status.textContent="অপেক্ষা করুন…";
  try{
-  const email=emailInput.value.trim();
+  const email=emailInput.value.trim().toLowerCase();
   const password=passInput.value;
   if(mode==="signup"){
    const name=nameInput.value.trim();

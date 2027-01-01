@@ -6,7 +6,6 @@ const db=getFirestore();
 const REGION="asia-south1";
 
 const {getAuth} = require("firebase-admin/auth");
-const {FieldValue} = require("firebase-admin/firestore");
 exports.claimInitialAdmin = onCall({
  region: REGION, maxInstances: 1, concurrency: 1, memory: "256MiB",
  timeoutSeconds: 30, enforceAppCheck: false

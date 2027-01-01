@@ -1,7 +1,7 @@
 import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {doc,getDoc,setDoc,updateDoc,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {auth,db} from "./firebase.js";
-import {uploadMedia} from "./cloudinary.js";
+import {uploadMedia} from "./cloudinary.js?v=upload-reliability-20270101";
 export {onAuthStateChanged};
 export const loginEmail=(email,password)=>signInWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
 export async function signupEmail({name,email,password}){

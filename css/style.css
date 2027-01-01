@@ -91,3 +91,6 @@ dialog>*{display:block;width:100%;margin-bottom:10px;text-align:left}dialog labe
 
 /* JO Messenger brand: JO red, Messenger green */
 .jo-brand{font-weight:800;letter-spacing:.1px;white-space:nowrap}.jo-brand span{color:#e53935}.jo-brand em{color:#20a34a;font-style:normal}#splash .jo-brand{font-size:28px}
+
+/* Material-style location action button */
+.comp #bLoc{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;font-size:1.65rem;line-height:1;background:linear-gradient(145deg,#e8fff1,#d9f5e5);box-shadow:0 3px 8px #087b4630,inset 0 1px 0 #fff;color:#087b46;transition:transform .16s ease,box-shadow .16s ease}.comp #bLoc:active{transform:scale(.92);box-shadow:0 1px 3px #087b4630}.comp #bLoc:disabled{opacity:.55}

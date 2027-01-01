@@ -88,3 +88,6 @@ dialog>*{display:block;width:100%;margin-bottom:10px;text-align:left}dialog labe
 #empty .brand-mark>span{font-size:66px}
 #empty .brand-mark>i{font-size:15px}
 #empty .brand-mark>b{width:42px;height:42px;font-size:20px}
+
+/* JO Messenger brand: JO red, Messenger green */
+.jo-brand{font-weight:800;letter-spacing:.1px;white-space:nowrap}.jo-brand span{color:#e53935}.jo-brand em{color:#20a34a;font-style:normal}#splash .jo-brand{font-size:28px}

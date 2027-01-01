@@ -25,7 +25,7 @@ const dialog=document.createElement("dialog");
 dialog.id="authDialog";
 dialog.innerHTML=`<div class="auth-wrap">
 <button type="button" class="auth-close" id="authClose">×</button>
-<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG</small></span></div><h2>JOGAJOG-এ স্বাগতম</h2>
+<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG</small></span></div><label class="auth-language-label" for="authLanguageSelect">ভাষা নির্বাচন</label><select id="authLanguageSelect" class="language-select auth-language-select" data-language-select aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="zh-CN">中文（简体）</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="sw">Kiswahili</option><option value="nl">Nederlands</option><option value="fa">فارسی</option></select><h2>JOGAJOG-এ স্বাগতম</h2>
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>
@@ -37,6 +37,8 @@ dialog.innerHTML=`<div class="auth-wrap">
 document.body.append(dialog);
 
 const open=document.querySelector("#authOpen");
+const authLanguageSelect=dialog.querySelector("#authLanguageSelect");
+authLanguageSelect.value=window.JOGAJOG_I18N?.getLanguage?.()||"bn";
 const nameField=dialog.querySelector("#nameField");
 const nameInput=dialog.querySelector("#authName");
 const emailInput=dialog.querySelector("#authEmail");
@@ -101,7 +103,12 @@ dialog.querySelector("#authForm").addEventListener("submit",async e=>{
    "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।",
    "permission-denied":"ডেটাবেস অনুমতি পরীক্ষা করতে হবে।"
   };
-  status.textContent=messages[err.code]||err.message||"কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
+  if(err.accountCreated){
+   status.textContent="আপনার অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইলের ডেটা সংরক্ষণে Firebase ডেটাবেস অনুমতি দেয়নি। নতুন অ্যাকাউন্ট আবার খুলবেন না—এই ইমেইল দিয়েই লগইন করা যাবে। Firestore Rules প্রকাশ করার পর প্রোফাইল তথ্য আবার সংরক্ষণ হবে।";
+   setTimeout(()=>{if(dialog.open)dialog.close()},6500);
+  }else{
+   status.textContent=messages[err.code]||err.message||"কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
+  }
  }finally{submit.disabled=false}
 });
 
@@ -149,6 +156,8 @@ style.textContent += `
 .auth-wrap{box-sizing:border-box;width:min(100%,560px);min-height:100dvh;margin:0 auto;padding:clamp(28px,7vh,76px) clamp(22px,6vw,48px);display:flex;flex-direction:column;justify-content:center;background:transparent}
 .auth-close{display:none}
 .auth-brand{justify-content:center;margin-bottom:clamp(22px,5vh,42px)}
+.auth-language-label{display:block;width:100%;max-width:560px;margin:0 auto 6px;color:#294b39;font-size:13px;font-weight:700}
+.auth-language-select{width:100%;max-width:560px;min-height:46px;margin:0 auto 18px;padding:10px 12px;border:1px solid #d8e4dc;border-radius:12px;background:#fff;color:#173326;font:inherit}
 .auth-wrap h2{text-align:center;font-size:clamp(25px,5vw,32px);margin:0 0 9px}
 .auth-wrap p{text-align:center;margin:0 0 24px}
 #authForm{width:100%}

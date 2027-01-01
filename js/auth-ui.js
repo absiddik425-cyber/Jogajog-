@@ -29,8 +29,8 @@ dialog.innerHTML=`<div class="auth-wrap">
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>
-<label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" placeholder="আপনার ইমেইল ঠিকানা" required>
-<label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="আপনার পাসওয়ার্ড" required>
+<label for="authEmail" id="authEmailLabel">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" placeholder="আপনার ইমেইল ঠিকানা" required>
+<label for="authPassword" id="authPasswordLabel">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="আপনার পাসওয়ার্ড" required>
 <div class="auth-row"><button class="auth-submit" id="authSubmit" type="submit">লগইন</button><button class="auth-switch" id="authToggle" type="button">নতুন অ্যাকাউন্ট</button></div>
 </form><div class="auth-bottom-row"><div class="auth-language-control"><label class="auth-language-label" for="authLanguageSelect">ভাষা নির্বাচন করুন</label><select id="authLanguageSelect" class="language-select auth-language-select" data-language-select aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="zh-CN">中文（简体）</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="sw">Kiswahili</option><option value="nl">Nederlands</option><option value="fa">فارسی</option></select></div><button type="button" class="auth-forgot" id="authForgot">পাসওয়ার্ড ভুলে গেছেন?</button></div><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
 </div>`;
@@ -48,7 +48,18 @@ const toggle=dialog.querySelector("#authToggle");
 const status=dialog.querySelector("#authStatus");
 const forgot=dialog.querySelector("#authForgot");
 const intro=dialog.querySelector("#authIntro");
+function applyAuthLanguage(){
+ const t=window.JOGAJOG_I18N?.t||((value)=>value);
+ dialog.querySelector("#authEmailLabel").textContent=t("ইমেইল");
+ emailInput.placeholder=t("আপনার ইমেইল ঠিকানা");
+ dialog.querySelector("#authPasswordLabel").textContent=t("পাসওয়ার্ড");
+ passInput.placeholder=t("আপনার পাসওয়ার্ড");
+ dialog.querySelector(".auth-language-label").textContent=t("ভাষা নির্বাচন করুন");
+ forgot.textContent=t("পাসওয়ার্ড ভুলে গেছেন?");
+}
+document.addEventListener("jogajog:language-changed",applyAuthLanguage);
 let mode="login";
+applyAuthLanguage();
 
 function setMode(next){
  mode=next;

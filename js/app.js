@@ -2,7 +2,7 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as G from "./groupcall.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";
-import {doc,collection,setDoc,updateDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,collection,setDoc,updateDoc,addDoc,getDocs,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lnk=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -28,8 +28,8 @@ $('#signupBtn').onclick=async()=>{err();const name=$('#signupName').value.trim()
 async function boot(u){$('#splash').classList.add('hide');if(!u){booted=false;show('#auth');authMode('login');return}
 me=await getUser(u.uid);if(!me?.name){show('#auth');authMode('login');err({message:'This account has no profile. Please create a new account.'});return}if(!me.nameLower){await saveProfile({name:me.name,about:me.about||''});me=await getUser(u.uid)}if(booted)return;booted=true;me.uid=u.uid;U[u.uid]={...me,_t:Date.now()};show('#main');startApp()}
 onAuthStateChanged(auth,boot);
-function startApp(){C.opts.receipts=me.privacy?.receipts!==false;C.presence(true);
-addEventListener('pagehide',()=>C.presence(false));document.addEventListener('visibilitychange',()=>C.presence(!document.hidden));
+function startApp(){C.opts.receipts=me.privacy?.receipts!==false;C.presence(me.privacy?.online!==false);
+addEventListener('pagehide',()=>C.presence(false));document.addEventListener('visibilitychange',()=>C.presence(!document.hidden && me.privacy?.online!==false));
 C.watchChats(async l=>{await Promise.all(l.filter(c=>c.type!=='group').map(c=>user(other(c))));chats=l;renderChats();notify(l)});
 S.watch(g=>{stats=g;renderStatus()});
 W.history(async h=>{await Promise.all(h.map(x=>user(x.from===me.uid?x.to:x.from)));hist=h;renderCalls()});
@@ -174,8 +174,12 @@ $('#nFind').onclick=async()=>{const name=$('#np').value.trim();if(name.length<2)
 
 /* settings */
 const profilePreview=(()=>{const img=document.createElement('img');img.id='spPreview';img.className='av hide';img.alt='Profile photo preview';img.style.cssText='width:76px;height:76px;margin:0 auto 8px;object-fit:cover';$('#sp').insertAdjacentElement('beforebegin',img);return img})();
-async function openSet(){delete U[me.uid];me=await user(me.uid);$('#sn').value=me.name||'';$('#sa').value=me.about||'';$('#pLast').checked=me.privacy?.lastSeen!==false;$('#pRec').checked=me.privacy?.receipts!==false;profilePreview.src=me.photo||'';profilePreview.classList.toggle('hide',!me.photo);$('#sp').value='';apply();$('#dSet').showModal()}
+async function openSet(){delete U[me.uid];me=await user(me.uid);$('#sn').value=me.name||'';$('#sa').value=me.about||'';$('#pLast').checked=me.privacy?.lastSeen!==false;$('#pOnline').checked=me.privacy?.online!==false;$('#pRec').checked=me.privacy?.receipts!==false;$('#pDark').checked=document.body.dataset.theme==='dark';profilePreview.src=me.photo||'';profilePreview.classList.toggle('hide',!me.photo);$('#sp').value='';apply();await renderBlockedUsers();$('#dSet').showModal()}
 $('#sp').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('শুধু ছবি নির্বাচন করুন।');e.target.value='';return}profilePreview.src=URL.createObjectURL(f);profilePreview.classList.remove('hide')};
 $('#sSave').onclick=async()=>{try{await saveProfile({name:$('#sn').value.trim()||me.name,about:$('#sa').value.trim(),file:$('#sp').files[0]});
-const privacy={lastSeen:$('#pLast').checked,receipts:$('#pRec').checked};await updateDoc(doc(db,'users',me.uid),{privacy});C.opts.receipts=privacy.receipts;delete U[me.uid];me=await user(me.uid);$('#dSet').close()}catch(e){alert(e.message)}};
-$('#bNotif').onclick=()=>'Notification'in window&&Notification.requestPermission();
+const privacy={lastSeen:$('#pLast').checked,online:$('#pOnline').checked,receipts:$('#pRec').checked};await updateDoc(doc(db,'users',me.uid),{privacy});C.opts.receipts=privacy.receipts;C.presence(privacy.online);setTheme($('#pDark').checked?'dark':'light');delete U[me.uid];me=await user(me.uid);$('#dSet').close()}catch(e){alert(e.message)}};
+function setTheme(theme){document.body.dataset.theme=theme;localStorage.setItem('jo-theme',theme)}
+async function renderBlockedUsers(){const box=$('#blockedList');box.innerHTML='<small>Loading…</small>';try{const snap=await getDocs(collection(db,'users',me.uid,'blocks'));if(!snap.size){box.innerHTML=`<small>${t('noBlocked')}</small>`;return}box.innerHTML=snap.docs.map(d=>`<div class="blocked-row"><span>${esc(d.data().name||d.id)}</span><button type="button" data-unblock="${esc(d.id)}">${t('unblock')}</button></div>`).join('')}catch(e){box.innerHTML=`<small>${esc(e.message)}</small>`}}
+$('#blockedList').onclick=async e=>{const b=e.target.closest('[data-unblock]');if(!b)return;try{await deleteDoc(doc(db,'users',me.uid,'blocks',b.dataset.unblock));await renderBlockedUsers()}catch(x){alert(x.message)}};
+$('#bNotif').onclick=async()=>{if(!('Notification'in window)){alert(t('notifUnsupported'));return}const p=await Notification.requestPermission();alert(p==='granted'?t('notifEnabled'):t('notifDenied'))};
+setTheme(localStorage.getItem('jo-theme')||'light');

@@ -61,3 +61,14 @@ export async function findUsers(name){
  }
  return [...found.values()].slice(0,20);
 }
+
+export async function forwardMessage(targetUid, original){
+ const me=auth.currentUser.uid;
+ if(!targetUid||targetUid===me)throw new Error('Invalid recipient');
+ const id=cid(me,targetUid),cr=doc(db,'conversations',id),at=Date.now();
+ const members=[me,targetUid].sort();
+ const text=String(original?.text||'');
+ const media=original?.media||null;
+ await setDoc(cr,{members,lastText:text||('↪ '+(media?.name||'Attachment')),lastAt:at,lastFrom:me,unread:{[targetUid]:increment(1)}},{merge:true});
+ await addDoc(collection(cr,'messages'),{from:me,text,media,replyTo:null,at,seen:false,reactions:{},forwarded:true});
+}

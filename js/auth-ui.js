@@ -1,4 +1,4 @@
-import {loginEmail, signupEmail, logout, onAuthStateChanged, getUser} from "./auth.js";
+import {loginEmail, signupEmail, logout, onAuthStateChanged, getUser, setUserLanguage} from "./auth.js";
 import {auth} from "./firebase.js";
 
 const style = document.createElement("style");
@@ -93,6 +93,10 @@ onAuthStateChanged(auth,async user=>{
  if(user){
   let profile=null;
   try{profile=await getUser(user.uid)}catch{}
+  const savedLanguage=profile?.language;
+  const currentLanguage=window.JOGAJOG_I18N?.getLanguage?.()||'bn';
+  if(savedLanguage&&window.JOGAJOG_I18N?.supported?.includes(savedLanguage))window.JOGAJOG_I18N.setLanguage(savedLanguage);
+  else setUserLanguage(currentLanguage).catch(err=>console.warn('Could not save account language',err));
   open.innerHTML=profile?.photo?'<img alt="প্রোফাইল ছবি" src="'+profile.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(profile?.name||user.displayName||"আমার অ্যাকাউন্ট").slice(0,12);
   open.title=profile?.name||"আমার অ্যাকাউন্ট";
   document.querySelectorAll(".user-actions>.avatar,.left-sidebar .profile-short .avatar,.composer .avatar,#postDialog .post-head .avatar").forEach(el=>{if(profile?.photo){el.innerHTML='<img alt="প্রোফাইল ছবি" src="'+profile.photo+'" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">';el.style.padding="0";el.style.overflow="hidden"}else el.textContent=(profile?.name||user.displayName||"আ").charAt(0)});
@@ -149,3 +153,9 @@ style.textContent += `
 @media(min-width:700px){.auth-footer{margin-left:-48px;margin-right:-48px}}
 
 `;
+
+// Keep each account's chosen interface language in its profile for the next login.
+document.addEventListener("jogajog:language-changed",event=>{
+ const user=auth.currentUser,language=event.detail?.language;
+ if(user&&language)setUserLanguage(language).catch(err=>console.warn("Could not save language preference",err));
+});

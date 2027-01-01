@@ -5,7 +5,7 @@ This folder contains the server-side translation endpoint. It is not active unti
 ## Safety limits in code
 
 - Firebase Authentication is required.
-- Only these target languages are accepted: Bengali, English, Simplified Chinese, Urdu, Hindi, Arabic, and French.
+- The endpoint allowlist includes the app's 19 language codes: bn, en, zh-CN, ur, hi, ar, fr, es, pt, de, ru, ja, ko, it, tr, id, sw, nl, and fa.
 - One text is limited to 5,000 Unicode code points per request.
 - Monthly project-wide reservation limit: 500,000 source characters.
 - Daily project-wide safety limit: 25,000 source characters.

@@ -2,7 +2,7 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,loginEmail,signupEmail,getUser,saveProfile,logout} from "./auth.js";
 import * as C from "./chat.js";import * as W from "./webrtc.js";import * as G from "./groupcall.js";import * as S from "./status.js";
 import {t,apply,setLang} from "./language.js";
-import {doc,collection,setDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,collection,setDoc,updateDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lnk=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -45,6 +45,12 @@ $('#mNew').onclick=()=>{$('#dMenu').close();$('#dNew').showModal()};
 $('#mSet').onclick=()=>{$('#dMenu').close();openSet()};
 $('#mOut').onclick=$('#sOut').onclick=async()=>{await C.presence(false);await logout();location.reload()};
 $('#back').onclick=()=>{document.body.classList.remove('inchat');C.close();$('#chat').classList.add('hide');$('#empty').classList.remove('hide')};
+
+let selectedUserForAction=null;
+$('#bUserMenu').onclick=()=>{if(!peer)return;selectedUserForAction=peer;$('#uTitle').textContent=peer.name||t('unknownUser');$('#dUser').showModal()};
+$('#uBlock').onclick=async()=>{const target=selectedUserForAction;if(!target)return;if(!confirm((target.name||'এই ব্যবহারকারী')+'-কে ব্লক করবেন?'))return;try{await setDoc(doc(db,'users',me.uid,'blocks',target.uid),{uid:target.uid,at:Date.now()});$('#dUser').close();alert('ব্যবহারকারী ব্লক করা হয়েছে।')}catch(e){alert('ব্লক করা যায়নি: '+e.message)}};
+$('#uReport').onclick=async()=>{const target=selectedUserForAction;if(!target)return;const reason=prompt('রিপোর্ট করার কারণ লিখুন:');if(!reason||!reason.trim())return;try{await addDoc(collection(db,'reports'),{reporter:me.uid,reported:target.uid,reason:reason.trim().slice(0,1000),createdAt:Date.now(),status:'new'});$('#dUser').close();alert('রিপোর্ট জমা হয়েছে।')}catch(e){alert('রিপোর্ট জমা হয়নি: '+e.message)}};
+
 /* lists */
 function renderChats(){const q=$('#q').value.toLowerCase();
 $('#chats').innerHTML=chats.filter(c=>{const u=U[other(c)]||{},name=c.type==='group'?c.name:(u.name||'');return !q||name.toLowerCase().includes(q)||(c.lastText||'').toLowerCase().includes(q)}).map(c=>{const group=c.type==='group',p=U[other(c)]||{},n=c.unread?.[me.uid]||0,name=group?(c.name||'গ্রুপ'):(p.name||t('unknownUser'));

@@ -12,7 +12,7 @@ const MONTHLY_LIMIT = 500000;
 const DAILY_LIMIT = 25000;
 const MAX_TEXT_CHARS = 5000;
 const MAX_REQUESTS_PER_MINUTE = 8;
-const LANGUAGES = new Set(["bn", "en", "zh-CN", "ur", "hi", "ar", "fr"]);
+const LANGUAGES = new Set(["bn", "en", "zh-CN", "ur", "hi", "ar", "fr", "es", "pt", "de", "ru", "ja", "ko", "it", "tr", "id", "sw", "nl", "fa"]);
 
 function utcKeys(now) {
   const iso = now.toISOString();

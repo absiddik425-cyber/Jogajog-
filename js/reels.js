@@ -1,7 +1,7 @@
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,query,where,orderBy,limit,getDocs,addDoc,doc,getDoc,setDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {uploadMedia} from "./cloudinary.js";
+import {uploadMedia} from "./cloudinary.js?v=upload-reliability-20270101";
 import {getPrivacySettings,canReadPost} from "./privacy.js?v=privacy-controls-v4-20261228";
 const $=s=>document.querySelector(s);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

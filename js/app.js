@@ -129,7 +129,7 @@ function ringStart(){
    if(!ringCtx||ringCtx.state!=='running')return;
    const now=ringCtx.currentTime;
    // A warm, rising four-note chime with a short answering phrase.
-   const notes=[659.25,783.99,987.77,783.99,659.25,783.99,987.77,1174.66];
+   const notes=kind==='outgoing'?[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46]:[659.25,783.99,987.77,783.99,659.25,783.99,987.77,1174.66];
    notes.forEach((freq,i)=>{
     const t=now+i*0.19,osc=ringCtx.createOscillator(),harm=ringCtx.createOscillator(),gain=ringCtx.createGain();
     osc.type='sine';osc.frequency.setValueAtTime(freq,t);
@@ -142,10 +142,10 @@ function ringStart(){
     osc.start(t);harm.start(t);osc.stop(t+0.19);harm.stop(t+0.19);
    });
   };
-  ringCtx.resume().then(()=>{playPhrase();ringTimer=setInterval(playPhrase,2600)}).catch(()=>{});
+  ringCtx.resume().then(()=>{playPhrase();ringTimer=setInterval(playPhrase,kind==='outgoing'?3000:2600)}).catch(()=>{});
  }catch(e){console.warn('Ringtone unavailable',e)}
 }
-document.addEventListener('pointerdown',()=>{if(ringCtx?.state==='suspended')ringCtx.resume().then(()=>{if($('#dIn').open&&!ringTimer)ringStart()}).catch(()=>{})});
+document.addEventListener('pointerdown',()=>{if(ringCtx?.state==='suspended')ringCtx.resume().then(()=>{if($('#dIn').open&&!ringTimer)ringStart('incoming')}).catch(()=>{})});
 $('#dIn').addEventListener('close',ringStop);
 /* calls */
 const ui={local:s=>{$('#lv').srcObject=s},remote:s=>{$('#rv').srcObject=s},connected:()=>{ringStop();startTimer()},end:endUI};
@@ -153,11 +153,11 @@ function startTimer(){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{
 function endUI(){ringStop();clearInterval(tm);$('#call').classList.add('hide');$('#call').classList.remove('group');$('#rv').classList.remove('hide');$('#gRemote').innerHTML='';$('#lv').srcObject=null;$('#rv').srcObject=null}
 function showCall(name,video,group=false){$('#call').classList.remove('hide');$('#call').classList.toggle('audio',!video);$('#call').classList.toggle('group',group);$('#rv').classList.toggle('hide',group);$('#gRemote').innerHTML='';$('#kName').textContent=name;$('#kState').textContent=t('calling');$$('.kctl button').forEach(b=>b.classList.remove('off'))}
 const gUi={local:s=>{$('#lv').srcObject=s},remote:(uid,s)=>{let el=$('#gRemote').querySelector('[data-uid="'+uid+'"]');if(!el){el=document.createElement(s.getVideoTracks().length?'video':'audio');el.autoplay=true;el.playsInline=true;el.dataset.uid=uid;$('#gRemote').append(el)}el.srcObject=s;ringStop();startTimer()},end:endUI};
-async function call(video){try{if(activeGroup){callKind='group';showCall(activeGroup.name||'গ্রুপ',video,true);ringStart();await G.start(activeGroup,video,gUi)}else{callKind='direct';showCall(peer.name||t('unknownUser'),video);ringStart();await W.start(peer,video,ui)}}catch(e){alert(e.message);endUI()}}
+async function call(video){try{if(activeGroup){callKind='group';showCall(activeGroup.name||'গ্রুপ',video,true);ringStart('outgoing');await G.start(activeGroup,video,gUi)}else{callKind='direct';showCall(peer.name||t('unknownUser'),video);ringStart('outgoing');await W.start(peer,video,ui)}}catch(e){alert(e.message);endUI()}}
 $('#bVoice').onclick=()=>call(false);$('#bVideo').onclick=()=>call(true);
 $('#kEnd').onclick=()=>callKind==='group'?G.hangup(gUi):W.hangup();
 $('#kMute').onclick=e=>e.currentTarget.classList.toggle('off',callKind==='group'?G.mute():W.mute());$('#kCam').onclick=e=>e.currentTarget.classList.toggle('off',callKind==='group'?G.cam():W.cam());$('#kFlip').onclick=()=> (callKind==='group'?G.flip(gUi):W.flip()).catch(x=>alert(x.message));
-async function onIncoming(id,d){callKind='direct';const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
+async function onIncoming(id,d){callKind='direct';const p=await user(d.from);$('#inName').textContent=(p.name||t('unknownUser'))+(d.video?' 🎥':' 📞');$('#dIn').showModal();ringStart('incoming');inUnsub?.();inUnsub=W.watch(id,x=>{if(x.status!=='ringing'&&$('#dIn').open)$('#dIn').close()});
 $('#inYes').onclick=async()=>{ringStop();$('#dIn').close();try{showCall(p.name||t('unknownUser'),d.video);await W.answer(id,d,ui)}catch(e){alert(e.message);endUI()}};
 $('#inNo').onclick=()=>{ringStop();$('#dIn').close();W.reject(id)}}
 async function onGroupIncoming(id,d){activeGroup={id:d.groupId,name:d.groupName,members:d.members||[]};$('#inName').textContent=(d.groupName||'গ্রুপ')+(d.video?' 🎥':' 📞')+' · গ্রুপ কল';$('#dIn').showModal();ringStart();inUnsub?.();inUnsub=G.watch(id,x=>{if(x.status==='ended'&&$('#dIn').open)$('#dIn').close()});$('#inYes').onclick=async()=>{ringStop();$('#dIn').close();callKind='group';showCall(d.groupName||'গ্রুপ',d.video,true);try{await G.answer(id,d,gUi)}catch(e){alert(e.message);endUI()}};$('#inNo').onclick=()=>{ringStop();$('#dIn').close();G.reject(id)}}

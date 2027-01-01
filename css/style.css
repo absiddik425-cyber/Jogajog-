@@ -495,3 +495,7 @@ body[data-theme="dark"] .profile-avatar-wrap{border-color:#18221c;background:#26
 .theme-option small{font-size:12px;color:var(--muted)}
 body[data-theme="dark"] .theme-option{background:#101713;border-color:#405448;color:#edf3ef}
 @media(max-width:420px){.theme-choice{grid-template-columns:1fr}}
+
+
+/* Back navigation for secondary pages */
+.page-back-button{display:inline-flex;align-items:center;gap:8px;margin:10px 0 14px;padding:9px 15px;border:1px solid var(--border,#dce8df);border-radius:999px;background:var(--card,#fff);color:var(--text,#173326);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #17332612}.page-back-button[hidden]{display:none}.page-back-button:hover{background:var(--soft,#edf5ef)}

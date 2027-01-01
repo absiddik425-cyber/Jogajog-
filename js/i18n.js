@@ -1961,17 +1961,24 @@ function setLanguage(next,manual=false){
 }
 function t(key){return (dictionaries[language]||{})[key]||key}
 window.JOGAJOG_I18N={setLanguage,getLanguage:()=>language,t,supported:[...supported],names};
-function init(){
- const select=document.getElementById("languageSelect");let saved="bn",manual=false;
- try{saved=localStorage.getItem("jogajog-language")||"bn";manual=localStorage.getItem("jogajog-language-manual")==="1"}catch{}
- if(!manual){
-  const locales=[...(navigator.languages||[]),navigator.language||""].map(x=>String(x).toLowerCase());
-  const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{return ""}})();
-  if(locales.some(x=>x.startsWith("ar"))||tz==="Asia/Riyadh"||tz==="Asia/Kuwait"||tz==="Asia/Qatar"||tz==="Asia/Bahrain"||tz==="Asia/Dubai"||tz==="Asia/Muscat")saved="ar";
-  else if(locales.some(x=>x.startsWith("fr"))||tz==="Europe/Paris")saved="fr";
-  else if(!supported.includes(saved))saved="bn";
+function detectDeviceLanguage(){
+ const locales=[...(navigator.languages||[]),navigator.language||""].map(x=>String(x).toLowerCase());
+ for(const locale of locales){
+  const exact=supported.find(code=>code.toLowerCase()===locale);
+  if(exact)return exact;
+  const base=locale.split("-")[0];
+  if(base==="zh"&&supported.includes("zh-CN"))return "zh-CN";
+  const match=supported.find(code=>code.toLowerCase()===base);
+  if(match)return match;
  }
- if(select){select.value=supported.includes(saved)?saved:"bn";select.addEventListener("change",()=>setLanguage(select.value,true))}
+ return "bn";
+}
+function init(){
+ const select=document.getElementById("languageSelect");let saved="",manual=false;
+ try{saved=localStorage.getItem("jogajog-language")||"";manual=localStorage.getItem("jogajog-language-manual")==="1"}catch{}
+ if(!manual)saved=detectDeviceLanguage();
+ if(!supported.includes(saved))saved="bn";
+ if(select){select.value=saved;select.addEventListener("change",()=>setLanguage(select.value,true))}
  setLanguage(saved);
  observer=new MutationObserver(records=>{for(const r of records){if(r.type==="characterData")translateNode(r.target);else for(const n of r.addedNodes)translateNode(n)}});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});

@@ -35,7 +35,7 @@ S.watch(g=>{stats=g;renderStatus()});
 W.history(async h=>{await Promise.all(h.map(x=>user(x.from===me.uid?x.to:x.from)));hist=h;renderCalls()});
 W.listenIncoming(onIncoming);G.listenIncoming(onGroupIncoming)}
 const lastUn={};
-function notify(l){l.forEach(c=>{const n=c.unread?.[me.uid]||0;if(n>(lastUn[c.id]||0)&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(U[other(c)]?.name||'Jogajog',{body:c.lastText,icon:'assets/icons/icon-192.png'});lastUn[c.id]=n})}
+function notify(l){l.forEach(c=>{const n=c.unread?.[me.uid]||0;if(n>(lastUn[c.id]||0)&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(U[other(c)]?.name||'JO Messenger',{body:c.lastText,icon:'assets/icons/icon-192.png'});lastUn[c.id]=n})}
 /* nav */
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.tab));$('#fab').dataset.t=b.dataset.tab});
 $('#bSearch').onclick=()=>{$('#q').classList.toggle('hide');$('#q').focus()};$('#q').oninput=renderChats;

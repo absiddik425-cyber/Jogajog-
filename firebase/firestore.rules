@@ -2,8 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isBlocked(a, b) {
+      return exists(/databases/$(database)/documents/users/$(a)/blocks/$(b))
+        || exists(/databases/$(database)/documents/users/$(b)/blocks/$(a));
+    }
     match /users/{uid} {
       allow read: if signedIn();
+      match /blocks/{blockedUid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid && blockedUid != uid
+          && request.resource.data.uid == blockedUid;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60;
     }
@@ -21,7 +31,11 @@ service cloud.firestore {
         function isMember() { return request.auth.uid in get(convPath()).data.members; }
         allow read: if signedIn() && (!exists(convPath()) || isMember());
         allow create: if signedIn() && isMember() && request.resource.data.from == request.auth.uid
-          && request.resource.data.text is string && request.resource.data.text.size() <= 4000;
+          && request.resource.data.text is string && request.resource.data.text.size() <= 4000
+          && (get(convPath()).data.members.size() != 2
+            || !isBlocked(request.auth.uid,
+              get(convPath()).data.members[0] == request.auth.uid
+                ? get(convPath()).data.members[1] : get(convPath()).data.members[0]));
         allow update: if signedIn() && isMember() && (
           (resource.data.from == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'deleted', 'media']))
@@ -35,7 +49,8 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string
         && request.resource.data.to != request.auth.uid
-        && request.resource.data.status == 'preparing';
+        && request.resource.data.status == 'preparing'
+        && !isBlocked(request.auth.uid, request.resource.data.to);
       allow read, update: if signedIn()
         && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
       match /{sub}/{docId} {
@@ -61,6 +76,16 @@ service cloud.firestore {
           allow read, write: if signedIn() && isGroupMember();
         }
       }
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporter == request.auth.uid
+        && request.resource.data.reported is string
+        && request.resource.data.reported != request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 1000;
+      allow read, update, delete: if false;
     }
     match /status/{sid} {
       allow read: if signedIn() && resource.data.expires > request.time.toMillis();

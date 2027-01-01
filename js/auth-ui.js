@@ -185,3 +185,5 @@ document.addEventListener("jogajog:language-changed",event=>{
  const user=auth.currentUser,language=event.detail?.language;
  if(user&&language)setUserLanguage(language).catch(err=>console.warn("Could not save language preference",err));
 });
+
+// Authentication labels are translated by the shared language dictionaries in js/i18n.js.

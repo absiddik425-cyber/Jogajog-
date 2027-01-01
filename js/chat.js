@@ -1,6 +1,6 @@
 import {collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,getDocs,increment,startAt,endAt,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {auth,db} from "./firebase.js";
-import {uploadMedia} from "./cloudinary.js";
+import {uploadMedia} from "./cloudinary.js?v=upload-reliability-20270101";
 import {createNotification} from "./notifications.js";
 import {canMessageUser} from "./privacy.js?v=privacy-controls-v4-20261228";
 const cid=(a,b)=>[a,b].sort().join('_');

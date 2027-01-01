@@ -1945,6 +1945,7 @@ const socialActionLabels = {
   "bn": {"লাইক":"লাইক","লাভ":"লাভ","কেয়ার":"কেয়ার","হাহা":"হাহা","অবাক":"অবাক","কান্না":"কান্না","রাগ":"রাগ","♡ লাইক":"♡ লাইক","▢ মন্তব্য":"▢ মন্তব্য","↗ শেয়ার":"↗ শেয়ার","রিঅ্যাকশন":"রিঅ্যাকশন","শেয়ার করেছেন":"শেয়ার করেছেন","অনলাইন পোস্ট":"অনলাইন পোস্ট","টি রিঅ্যাকশন":"টি রিঅ্যাকশন","টি মন্তব্য":"টি মন্তব্য","একটি মন্তব্য লিখুন…":"একটি মন্তব্য লিখুন…","পাঠান":"পাঠান","রিপ্লাই":"রিপ্লাই","প্রোফাইল":"প্রোফাইল","Like":"Like","Love":"Love","Care":"Care","Haha":"Haha","Wow":"Wow","Sad":"Sad","Angry":"Angry"},
 };
 for (const [code, labels] of Object.entries(socialActionLabels)) Object.assign(dictionaries[code], labels);
+Object.assign(dictionaries.bn, {"Like":"লাইক","Love":"লাভ","Care":"কেয়ার","Haha":"হাহা","Wow":"অবাক","Sad":"কান্না","Angry":"রাগ"});
 
 // Authentication form translations for every supported interface language.
 const authLabels = {

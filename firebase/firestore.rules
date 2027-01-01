@@ -27,7 +27,7 @@ service cloud.firestore {
       return signedIn() && data.members is list && request.auth.uid in data.members;
     }
     function validPublicProfile() {
-      return request.resource.data.keys().hasOnly(['name','nameLower','about','photo','profileVisibility','messagePermission','updatedAt'])
+      return request.resource.data.keys().hasOnly(['name','nameLower','about','photo','language','profileVisibility','messagePermission','updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
@@ -36,6 +36,7 @@ service cloud.firestore {
         && request.resource.data.nameLower.size() <= 80
         && request.resource.data.about is string
         && request.resource.data.about.size() <= 500
+        && (!('language' in request.resource.data) || request.resource.data.language in ['bn','en','ur','hi','zh-CN','ar','fr','es','pt','de','ru','ja','ko','it','tr','id','sw','nl','fa'])
         && request.resource.data.updatedAt is timestamp
         && (!('photo' in request.resource.data) || request.resource.data.photo is string)
         && (!('profileVisibility' in request.resource.data) || request.resource.data.profileVisibility in ['everyone','followers'])

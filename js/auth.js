@@ -8,9 +8,14 @@ export async function loginEmail(email,password){
  const cred=await signInWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
  if((cred.user.email||'').toLowerCase()==="siddikab01615281383@gmail.com"){
   if(!cred.user.emailVerified){await sendEmailVerification(cred.user);await signOut(auth);throw new Error('Admin ইমেইল যাচাই করা হয়নি। ইনবক্সে পাঠানো verification link খুলে যাচাই করে আবার লগইন করুন।')}
-  const result=await httpsCallable(functions,'claimInitialAdmin')({});
-  if(!result.data?.admin)throw new Error('Admin অনুমতি সক্রিয় করা যায়নি। পরে আবার চেষ্টা করুন।');
-  await cred.user.getIdToken(true);
+  try {
+   const result=await httpsCallable(functions,'claimInitialAdmin')({});
+   if(!result.data?.admin)throw new Error('Admin অনুমতি সক্রিয় করা যায়নি। পরে আবার চেষ্টা করুন।');
+   await cred.user.getIdToken(true);
+  } catch(error) {
+   await signOut(auth);
+   throw error;
+  }
  }
  return cred;
 }

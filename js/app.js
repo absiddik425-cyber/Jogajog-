@@ -120,7 +120,7 @@ rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());const f=new File(chunks,'voi
 /* Original melodic call ringtone. Similar call-alert feel, not copied from another app. */
 let ringTimer=null,ringCtx=null;
 function ringStop(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
-function ringStart(){
+function ringStart(kind='incoming'){
  ringStop();
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{

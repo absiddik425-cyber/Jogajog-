@@ -2,6 +2,19 @@
 "use strict";
 const dictionaries = {
   "bn": {},
+  "es": {},
+  "pt": {},
+  "de": {},
+  "ru": {},
+  "ja": {},
+  "ko": {},
+  "it": {},
+  "tr": {},
+  "id": {},
+  "sw": {},
+  "nl": {},
+  "fa": {},
+
   "en": {
     "যোগাযোগে খুঁজুন": "Search JOGAJOG",
     "লগইন": "Log in",
@@ -1498,7 +1511,7 @@ Object.assign(dictionaries.fr, {
  "স্টোরি তৈরি":"Créer une story","আপনি Follow করছেন":"Vous suivez"
 });
 
-const names={bn:"বাংলা",en:"English",ur:"اردو",hi:"हिन्दी","zh-CN":"中文（简体）",ar:"العربية",fr:"Français"};
+const names={bn:"বাংলা",en:"English",ur:"اردو",hi:"हिन्दी","zh-CN":"中文（简体）",ar:"العربية",fr:"Français",es:"Español",pt:"Português",de:"Deutsch",ru:"Русский",ja:"日本語",ko:"한국어",it:"Italiano",tr:"Türkçe",id:"Bahasa Indonesia",sw:"Kiswahili",nl:"Nederlands",fa:"فارسی"};
 const supported=Object.keys(dictionaries), originals=new WeakMap(), attrOriginals=new WeakMap();
 const attrs=["placeholder","aria-label","title","alt"];
 const excluded=".post-text,.post-content,.comment-text,.message-bubble,.inbox-message,.story-caption,[data-user-content],.user-generated,.profile-name,.author-name,.post>p,.comments p,.inbox-bubble,.story:not(.create-story) b,.story-viewer-meta b,.post-author b,.inbox-row-info b,.inbox-row-info small,.inbox-chat-title b,#profileName,#profileAbout";
@@ -1531,7 +1544,7 @@ function translateNode(node){
 function setLanguage(next,manual=false){
  language=supported.includes(next)?next:"bn";
  document.documentElement.lang=language;
- document.documentElement.dir=(language==="ur"||language==="ar")?"rtl":"ltr";
+ document.documentElement.dir=(language==="ur"||language==="ar"||language==="fa")?"rtl":"ltr";
  
  translateNode(document.body);
  const select=document.getElementById("languageSelect");if(select&&select.value!==language)select.value=language;

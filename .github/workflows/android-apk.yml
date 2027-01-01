@@ -27,6 +27,13 @@ jobs:
         run: npm install
       - name: Prepare web assets
         run: npm run stage:web
+      - name: Validate JavaScript and Firestore index JSON
+        run: |
+          for file in www/js/*.js; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
+          python3 -m json.tool firebase/firestore.indexes.json > /dev/null
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor

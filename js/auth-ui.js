@@ -25,14 +25,14 @@ const dialog=document.createElement("dialog");
 dialog.id="authDialog";
 dialog.innerHTML=`<div class="auth-wrap">
 <button type="button" class="auth-close" id="authClose">×</button>
-<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG</small></span></div><label class="auth-language-label" for="authLanguageSelect">ভাষা নির্বাচন</label><select id="authLanguageSelect" class="language-select auth-language-select" data-language-select aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="zh-CN">中文（简体）</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="sw">Kiswahili</option><option value="nl">Nederlands</option><option value="fa">فارسی</option></select><h2>JOGAJOG-এ স্বাগতম</h2>
+<div class="auth-brand"><span class="auth-symbol"><i></i><b></b><em><s></s><s></s><s></s></em></span><span><b>যোগাযোগ</b><small>JOGAJOG</small></span></div><select id="authLanguageSelect" class="language-select auth-language-select" data-language-select aria-label="ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="zh-CN">中文（简体）</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="sw">Kiswahili</option><option value="nl">Nederlands</option><option value="fa">فارسی</option></select><h2>JOGAJOG-এ স্বাগতম</h2>
 <p id="authIntro">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
 <form id="authForm">
 <div id="nameField" hidden><label for="authName">আপনার নাম</label><input id="authName" autocomplete="name" maxlength="80"></div>
 <label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" placeholder="আপনার ইমেইল ঠিকানা" required>
 <label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="আপনার পাসওয়ার্ড" required>
 <div class="auth-row"><button class="auth-submit" id="authSubmit" type="submit">লগইন</button><button class="auth-switch" id="authToggle" type="button">নতুন অ্যাকাউন্ট</button></div>
-</form><button type="button" class="auth-forgot" id="authForgot">পাসওয়ার্ড ভুলে গেছেন?</button><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
+</form><div class="auth-bottom-row"><label class="auth-language-label" for="authLanguageSelect">ভাষা</label><button type="button" class="auth-forgot" id="authForgot">পাসওয়ার্ড ভুলে গেছেন?</button></div><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
 </div>`;
 document.body.append(dialog);
 
@@ -157,7 +157,7 @@ style.textContent += `
 .auth-close{display:none}
 .auth-brand{justify-content:center;margin-bottom:clamp(22px,5vh,42px)}
 .auth-language-label{display:block;width:100%;max-width:560px;margin:0 auto 6px;color:#294b39;font-size:13px;font-weight:700}
-.auth-language-select{width:100%;max-width:560px;min-height:46px;margin:0 auto 18px;padding:10px 12px;border:1px solid #d8e4dc;border-radius:12px;background:#fff;color:#173326;font:inherit}
+.auth-language-select{width:100%;min-width:0;max-width:none;min-height:44px;margin:0;padding:8px 10px;border:1px solid #d8e4dc;border-radius:10px;background:#fff;color:#173326;font:inherit}.auth-bottom-row{display:grid;grid-template-columns:minmax(110px,1fr) auto;align-items:center;gap:12px;margin-top:14px}.auth-language-label{display:block;margin:0;color:#294b39;font-size:13px;font-weight:700}.auth-forgot{margin:0;white-space:nowrap;font-size:13px}
 .auth-wrap h2{text-align:center;font-size:clamp(25px,5vw,32px);margin:0 0 9px}
 .auth-wrap p{text-align:center;margin:0 0 24px}
 #authForm{width:100%}

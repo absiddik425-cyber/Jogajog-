@@ -1,5 +1,5 @@
-# Jogajog (যোগাযোগ)
-WhatsApp-inspired chat and calling PWA. Vanilla HTML/CSS/JS (ES modules), Firebase (Auth, Firestore, Storage), WebRTC. English + বাংলা.
+# JO Messenger
+A chat and calling PWA named JO Messenger. Vanilla HTML/CSS/JS (ES modules), Firebase (Auth, Firestore, Storage), WebRTC. English + বাংলা.
 
 ## 1. Firebase setup
 1. Create a project at https://console.firebase.google.com and add a **Web app**.

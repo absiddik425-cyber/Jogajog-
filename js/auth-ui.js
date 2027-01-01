@@ -56,6 +56,8 @@ function applyAuthLanguage(){
  passInput.placeholder=t("আপনার পাসওয়ার্ড");
  dialog.querySelector(".auth-language-label").textContent=t("ভাষা নির্বাচন করুন");
  forgot.textContent=t("পাসওয়ার্ড ভুলে গেছেন?");
+ submit.textContent=t(mode==="signup"?"অ্যাকাউন্ট খুলুন":"লগইন");
+ toggle.textContent=t(mode==="signup"?"আগে থেকেই অ্যাকাউন্ট আছে?":"নতুন অ্যাকাউন্ট");
 }
 document.addEventListener("jogajog:language-changed",applyAuthLanguage);
 let mode="login";
@@ -66,8 +68,7 @@ function setMode(next){
  nameField.hidden=mode!=="signup";
  nameInput.required=mode==="signup";
  passInput.autocomplete=mode==="signup"?"new-password":"current-password";
- submit.textContent=mode==="signup"?"অ্যাকাউন্ট খুলুন":"লগইন";
- toggle.textContent=mode==="signup"?"আগে থেকেই অ্যাকাউন্ট আছে?":"নতুন অ্যাকাউন্ট";
+ applyAuthLanguage();
  forgot.hidden=mode!=="login";
  intro.textContent=mode==="signup"?"নতুন JOGAJOG অ্যাকাউন্ট তৈরি করুন।":"আপনার অ্যাকাউন্টে প্রবেশ করুন।";
  status.textContent="";

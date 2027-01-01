@@ -3,9 +3,9 @@ import {doc,getDoc,setDoc,updateDoc,deleteField,serverTimestamp} from "https://w
 import {auth,db} from "./firebase.js";
 import {uploadMedia} from "./cloudinary.js";
 export {onAuthStateChanged};
-export const loginEmail=(email,password)=>signInWithEmailAndPassword(auth,email.trim(),password);
+export const loginEmail=(email,password)=>signInWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
 export async function signupEmail({name,email,password}){
- const cred=await createUserWithEmailAndPassword(auth,email.trim(),password);
+ const cred=await createUserWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
  await updateProfile(cred.user,{displayName:name.trim()});
  await saveProfile({name:name.trim(),about:''});
  return cred;

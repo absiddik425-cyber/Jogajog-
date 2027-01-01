@@ -86,6 +86,8 @@ $('#replyX').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hide')};
 $('#aEdit').onclick=()=>{$('#dMsg').close();const n=prompt(t('edit'),sel.text);if(n&&n.trim())C.edit(sel.id,n.trim()).catch(x=>alert(x.message))};
 $('#aDel').onclick=()=>{$('#dMsg').close();if(confirm(t('del')+'?'))C.remove(sel.id).catch(x=>alert(x.message))};
 $('#aCopy').onclick=()=>{$('#dMsg').close();navigator.clipboard?.writeText(sel.text||'')};
+$('#aForward').onclick=()=>{if(!sel)return;$('#dMsg').close();$('#dNew').showModal();$('#np').value='';$('#nRes').innerHTML='<p class="muted">যাকে পাঠাতে চান, তার নাম খুঁজুন।</p>';forwardSelection=sel};
+let forwardSelection=null;
 async function doSend(file){const text=$('#in').value.trim();if(!text&&!file)return;$('#in').value='';const r=replyTo;replyTo=null;$('#replyBar').classList.add('hide');try{await C.send({text,file,replyTo:r})}catch(e){alert(e.message)}}
 $('#bSend').onclick=()=>doSend();$('#in').onkeydown=e=>{if(e.key==='Enter')doSend()};$('#in').oninput=()=>C.typing();
 $('#bAtt').onclick=()=>$('#fileIn').click();$('#fileIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doSend(f)};
@@ -145,7 +147,7 @@ $('#gFind').onclick=async()=>{const q=$('#gSearch').value.trim();if(q.length<2)r
 $('#gCreate').onclick=async()=>{const name=$('#gName').value.trim(),members=[me.uid,...groupMembers.keys()];if(!name)return alert('গ্রুপের নাম দিন');if(members.length<3)return alert('নিজেসহ কমপক্ষে ৩ জন সদস্য নির্বাচন করুন');try{const ref=doc(collection(db,'conversations'));const data={type:'group',name,members,createdBy:me.uid,createdAt:Date.now(),lastAt:Date.now(),lastText:'গ্রুপ তৈরি হয়েছে',unread:{}};await setDoc(ref,data);$('#dGroup').close();chats=[{id:ref.id,...data},...chats];renderChats();openGroupChat({id:ref.id,...data})}catch(e){alert('গ্রুপ তৈরি হয়নি: '+e.message)}};
 /* contacts */
 function showRes(l){$('#nRes').innerHTML=l.map(u=>`<div class="row" data-u="${esc(u.uid)}">${av(u)}<div class="mid"><b>${esc(u.name)}</b><small>${esc(u.about||u.email||'')}</small></div></div>`).join('')||`<p class="muted">${t('none')}</p>`}
-$('#nRes').onclick=e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();openChat(r.dataset.u)}};
+$('#nRes').onclick=async e=>{const r=e.target.closest('[data-u]');if(r){$('#dNew').close();if(forwardSelection){const original=forwardSelection;forwardSelection=null;try{await C.forwardMessage(r.dataset.u,original);alert('মেসেজ ফরওয়ার্ড হয়েছে');}catch(x){alert(x.message)}}else openChat(r.dataset.u)}};
 $('#nFind').onclick=async()=>{const name=$('#np').value.trim();if(name.length<2)return alert(t('searchMin'));try{showRes(await C.findUsers(name))}catch(e){alert(e.message)}};
 
 

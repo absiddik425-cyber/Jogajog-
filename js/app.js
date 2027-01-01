@@ -99,7 +99,22 @@ $('#bSend').onclick=()=>doSend();$('#in').onkeydown=e=>{if(e.key==='Enter')doSen
 $('#bAtt').onclick=()=>$('#fileIn').click();$('#fileIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doSend(f)};
 $('#emo').innerHTML='😀 😂 😍 👍 🙏 ❤️ 🎉 😢 😮 🔥 👏 🤝'.split(' ').map(x=>`<button>${x}</button>`).join('');
 $('#bEmo').onclick=()=>$('#emo').classList.toggle('hide');$('#emo').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#in').value+=e.target.textContent;$('#in').focus()}};
-$('#bLoc').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{$('#in').value=`📍 https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;doSend()},e=>alert(e.message));
+$('#bLoc').onclick=()=>{
+ if(!navigator.geolocation){alert('এই ডিভাইসে লোকেশন সুবিধা পাওয়া যাচ্ছে না।');return}
+ const btn=$('#bLoc');btn.disabled=true;
+ navigator.geolocation.getCurrentPosition(async p=>{
+  try{
+   const lat=Number(p.coords.latitude.toFixed(6)),lon=Number(p.coords.longitude.toFixed(6));
+   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('সঠিক লোকেশন পাওয়া যায়নি।');
+   $('#in').value=`📍 আমার লোকেশন: https://www.google.com/maps?q=${lat},${lon}`;
+   await doSend();
+  }catch(e){alert('লোকেশন পাঠানো যায়নি: '+(e.message||e))}
+  finally{btn.disabled=false}
+ },e=>{
+  const messages={1:'লোকেশন শেয়ার করতে Location permission অনুমতি দিন।',2:'বর্তমান লোকেশন পাওয়া যায়নি। GPS চালু করে আবার চেষ্টা করুন।',3:'লোকেশন পেতে সময় শেষ হয়েছে। আবার চেষ্টা করুন।'};
+  alert(messages[e.code]||'লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন।');btn.disabled=false;
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
 $('#bMic').onclick=async()=>{if(rec){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());const f=new File(chunks,'voice.webm',{type:'audio/webm'});rec=null;$('#bMic').classList.remove('rec');doSend(f)};rec.start();$('#bMic').classList.add('rec')}catch(e){alert(e.message)}};
 /* Original melodic call ringtone. Similar call-alert feel, not copied from another app. */

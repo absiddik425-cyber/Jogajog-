@@ -81,6 +81,12 @@ dialog.querySelector("#authForm").addEventListener("submit",async e=>{
    "auth/invalid-email":"সঠিক ইমেইল লিখুন।",
    "auth/weak-password":"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
    "auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+   "auth/wrong-password":"পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।",
+   "auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি। সঠিক ইমেইল দিন।",
+   "auth/user-disabled":"এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে।",
+   "auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+   "auth/operation-not-allowed":"ইমেইল-পাসওয়ার্ড লগইন Firebase-এ চালু নেই।",
+   "auth/invalid-api-key":"অ্যাপের Firebase কনফিগারেশন পরীক্ষা করতে হবে।",
    "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।",
    "permission-denied":"ডেটাবেস অনুমতি পরীক্ষা করতে হবে।"
   };

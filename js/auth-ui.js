@@ -32,7 +32,7 @@ dialog.innerHTML=`<div class="auth-wrap">
 <label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="email" placeholder="আপনার ইমেইল ঠিকানা" required>
 <label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="আপনার পাসওয়ার্ড" required>
 <div class="auth-row"><button class="auth-submit" id="authSubmit" type="submit">লগইন</button><button class="auth-switch" id="authToggle" type="button">নতুন অ্যাকাউন্ট</button></div>
-</form><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
+</form><button type="button" class="auth-forgot" id="authForgot">পাসওয়ার্ড ভুলে গেছেন?</button><div id="authStatus" role="status"></div><div class="auth-footer"><span class="auth-footer-globe">◎</span> All Countries <i>•</i> Free Forever</div>
 </div>`;
 document.body.append(dialog);
 

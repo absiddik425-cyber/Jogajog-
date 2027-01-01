@@ -1955,7 +1955,7 @@ function setLanguage(next,manual=false){
  document.documentElement.dir=(language==="ur"||language==="ar"||language==="fa")?"rtl":"ltr";
  
  translateNode(document.body);
- const select=document.getElementById("languageSelect");if(select&&select.value!==language)select.value=language;
+ document.querySelectorAll("[data-language-select]").forEach(select=>{if(select.value!==language)select.value=language;});
  try{localStorage.setItem("jogajog-language",language);if(manual)localStorage.setItem("jogajog-language-manual","1")}catch{}
  document.dispatchEvent(new CustomEvent("jogajog:language-changed",{detail:{language}}));
 }
@@ -1978,7 +1978,7 @@ function init(){
  try{saved=localStorage.getItem("jogajog-language")||"";manual=localStorage.getItem("jogajog-language-manual")==="1"}catch{}
  if(!manual)saved=detectDeviceLanguage();
  if(!supported.includes(saved))saved="bn";
- if(select){select.value=saved;select.addEventListener("change",()=>setLanguage(select.value,true))}
+ document.addEventListener("change",event=>{const target=event.target;if(target instanceof HTMLSelectElement&&target.matches("[data-language-select]"))setLanguage(target.value,true)});
  setLanguage(saved);
  observer=new MutationObserver(records=>{for(const r of records){if(r.type==="characterData")translateNode(r.target);else for(const n of r.addedNodes)translateNode(n)}});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});

@@ -163,7 +163,8 @@ service cloud.firestore {
       }
     }
 
-    // In-app shares: only public posts can be reshared to the community feed.
+
+    // In-app shares: allow own posts or posts that are public to everyone.
     match /sharedPosts/{shareId} {
       allow read: if signedIn();
       allow create: if signedIn()
@@ -175,16 +176,114 @@ service cloud.firestore {
         && request.resource.data.sharerName.size() <= 80
         && request.resource.data.sharerPhoto is string
         && request.resource.data.createdAt is timestamp
-        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId))
-        && (
-          get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.uid == request.auth.uid
-          || (
-            get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.audience == 'everyone'
-            && get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.profileVisibility == 'everyone'
-          )
-        );
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /reels/{reelId} {
+      function canReadParentReel() {
+        let reel = get(/databases/$(database)/documents/reels/$(reelId)).data;
+        return signedIn() && (
+          reel.uid == request.auth.uid
+          || follows(reel.uid, request.auth.uid)
+          || (reel.audience == 'everyone' && reel.profileVisibility == 'everyone')
+        );
+      }
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || follows(resource.data.uid, request.auth.uid)
+        || (resource.data.audience == 'everyone' && resource.data.profileVisibility == 'everyone')
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','caption','videoUrl','mediaType','audience','profileVisibility','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 80
+        && (!('authorPhoto' in request.resource.data) || request.resource.data.authorPhoto is string)
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 2000
+        && request.resource.data.videoUrl is string
+        && request.resource.data.mediaType.matches('video/.*')
+        && request.resource.data.audience in ['everyone','followers']
+        && request.resource.data.profileVisibility in ['everyone','followers']
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      match /likes/{userId} {
+        allow read: if canReadParentReel();
+        allow create: if canReadParentReel() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == userId;
+        allow update: if false;
+      }
+      match /comments/{commentId} {
+        allow read: if canReadParentReel();
+        allow create: if canReadParentReel()
+          && request.resource.data.keys().hasOnly(['uid','authorName','authorPhoto','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.authorPhoto is string
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // Friend requests are visible only to their sender and recipient.
+    match /friendRequests/{requestId} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from','to','fromName','fromPhoto','status','createdAt','updatedAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromPhoto is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && !blockedEither(request.auth.uid, request.resource.data.to);
+      allow update: if signedIn()
+        && resource.data.to == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['accepted','rejected']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    match /users/{uid}/friends/{friendUid} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
+      allow create: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid)
+        && (
+          (existsAfter(/databases/$(database)/documents/friendRequests/$(uid + '_' + friendUid))
+            && getAfter(/databases/$(database)/documents/friendRequests/$(uid + '_' + friendUid)).data.status == 'accepted')
+          || (existsAfter(/databases/$(database)/documents/friendRequests/$(friendUid + '_' + uid))
+            && getAfter(/databases/$(database)/documents/friendRequests/$(friendUid + '_' + uid)).data.status == 'accepted')
+        );
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
+      allow update: if false;
+    }
+
+    // A private archive retains the owner's expired stories for their history page.
+    match /storyHistory/{historyId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','storyId','authorName','authorPhoto','mediaUrl','mediaType','createdAt','expiresAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.storyId is string
+        && request.resource.data.authorName is string
+        && request.resource.data.authorPhoto is string
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaType is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /stories/{storyId} {
@@ -227,6 +326,15 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/conversations/$(request.resource.data.targetId))
             && uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members
             && request.auth.uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.targetId)).data.members)
+          ||
+          (request.resource.data.type == 'follow'
+            && exists(/databases/$(database)/documents/users/$(uid)/followers/$(request.auth.uid))
+            && request.resource.data.targetId == request.auth.uid)
+          ||
+          (request.resource.data.type == 'story'
+            && exists(/databases/$(database)/documents/stories/$(request.resource.data.targetId))
+            && get(/databases/$(database)/documents/stories/$(request.resource.data.targetId)).data.uid == request.auth.uid
+            && exists(/databases/$(database)/documents/users/$(uid)/following/$(request.auth.uid)))
         );
       allow update: if isOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);

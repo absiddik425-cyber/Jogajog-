@@ -233,36 +233,28 @@ exports.grantVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
   const target = await getAuth().getUser(targetUid).catch(() => null);
   if (!target) throw new HttpsError("not-found", "The selected account does not exist.");
   const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const adminRef = db.collection("verifiedBadgeAdmin").doc(targetUid);
   const auditRef = db.collection("verifiedBadgeAudit").doc();
   const now = Timestamp.now();
   let action = "granted";
   await db.runTransaction(async (tx) => {
-    const oldSnap = await tx.get(badgeRef);
-    const old = oldSnap.exists ? oldSnap.data() : {};
-    action = oldSnap.exists && old.status === "active" ? "updated" : "granted";
-    tx.set(badgeRef, {
-      uid: targetUid,
-      color,
-      status: "active",
-      grantType: "admin_free",
-      paymentStatus: "not_applicable",
-      grantedBy: adminUid,
-      grantedAt: old.grantedAt || now,
-      createdAt: old.createdAt || now,
-      updatedAt: now,
-      expiresAt,
-      reason
+    const [oldBadgeSnap, oldAdminSnap] = await Promise.all([tx.get(badgeRef), tx.get(adminRef)]);
+    const oldMeta = oldAdminSnap.exists ? oldAdminSnap.data() : {};
+    action = oldBadgeSnap.exists && oldBadgeSnap.data().status === "active" ? "updated" : "granted";
+    // Public document contains only the fields required to render the badge.
+    tx.set(badgeRef, {uid: targetUid, color, status: "active", expiresAt, updatedAt: now});
+    // Internal grant metadata is readable only by the Owner Admin and trusted functions.
+    tx.set(adminRef, {
+      uid: targetUid, color, status: "active",
+      grantType: "admin_free", paymentStatus: "not_applicable",
+      grantedBy: adminUid, grantedAt: oldMeta.grantedAt || now,
+      createdAt: oldMeta.createdAt || now, updatedAt: now,
+      expiresAt, reason, revokedBy: null, revokedAt: null, revokeReason: null
     });
     tx.create(auditRef, {
-      action,
-      uid: targetUid,
-      color,
-      grantType: "admin_free",
-      paymentStatus: "not_applicable",
-      actorUid: adminUid,
-      reason,
-      expiresAt,
-      createdAt: now
+      action, uid: targetUid, color, grantType: "admin_free",
+      paymentStatus: "not_applicable", actorUid: adminUid,
+      reason, expiresAt, createdAt: now
     });
   });
   return {success: true, uid: targetUid, color, grantType: "admin_free", action};
@@ -277,28 +269,24 @@ exports.revokeVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
     throw new HttpsError("invalid-argument", "A valid target account is required.");
   }
   const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const adminRef = db.collection("verifiedBadgeAdmin").doc(targetUid);
   const auditRef = db.collection("verifiedBadgeAudit").doc();
   const now = Timestamp.now();
   await db.runTransaction(async (tx) => {
-    const snap = await tx.get(badgeRef);
-    if (!snap.exists) throw new HttpsError("not-found", "No badge exists for this account.");
-    const old = snap.data();
-    if (old.status !== "active") throw new HttpsError("failed-precondition", "This badge is already inactive.");
-    tx.update(badgeRef, {
-      status: "revoked",
-      revokedBy: adminUid,
-      revokedAt: now,
-      updatedAt: now,
-      revokeReason: reason
+    const [badgeSnap, adminSnap] = await Promise.all([tx.get(badgeRef), tx.get(adminRef)]);
+    if (!badgeSnap.exists) throw new HttpsError("not-found", "No badge exists for this account.");
+    const oldMeta = adminSnap.exists ? adminSnap.data() : {};
+    if (badgeSnap.data().status !== "active") throw new HttpsError("failed-precondition", "This badge is already inactive.");
+    tx.update(badgeRef, {status: "revoked", updatedAt: now});
+    if (adminSnap.exists) tx.update(adminRef, {
+      status: "revoked", revokedBy: adminUid, revokedAt: now,
+      updatedAt: now, revokeReason: reason
     });
     tx.create(auditRef, {
-      action: "revoked",
-      uid: targetUid,
-      color: old.color || null,
-      grantType: old.grantType || "admin_free",
-      actorUid: adminUid,
-      reason,
-      createdAt: now
+      action: "revoked", uid: targetUid,
+      color: badgeSnap.data().color || null,
+      grantType: oldMeta.grantType || "admin_free",
+      actorUid: adminUid, reason, createdAt: now
     });
   });
   return {success: true, uid: targetUid, action: "revoked"};
@@ -306,13 +294,14 @@ exports.revokeVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
 
 exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
   await requireOwnerAdmin(request);
-  const snap = await db.collection("verifiedBadges").orderBy("updatedAt", "desc").limit(100).get();
+  const snap = await db.collection("verifiedBadgeAdmin").orderBy("updatedAt", "desc").limit(100).get();
   const items = snap.docs.map((d) => {
     const v = d.data();
+    const expired = v.status === "active" && v.expiresAt && v.expiresAt.toDate && v.expiresAt.toDate().getTime() <= Date.now();
     return {
       uid: d.id,
       color: v.color || null,
-      status: v.status === "active" && v.expiresAt && v.expiresAt.toDate && v.expiresAt.toDate().getTime() <= Date.now() ? "expired" : (v.status || "inactive"),
+      status: expired ? "expired" : (v.status || "inactive"),
       grantType: v.grantType || null,
       expiresAt: v.expiresAt && v.expiresAt.toDate ? v.expiresAt.toDate().toISOString() : null,
       updatedAt: v.updatedAt && v.updatedAt.toDate ? v.updatedAt.toDate().toISOString() : null
@@ -320,7 +309,6 @@ exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
   });
   return {items};
 });
-
 
 exports.listVerifiedBadgeAudit = onCall(BADGE_REGION_OPTIONS, async (request) => {
   await requireOwnerAdmin(request);

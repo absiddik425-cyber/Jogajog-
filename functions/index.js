@@ -240,14 +240,17 @@ exports.grantVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
   await db.runTransaction(async (tx) => {
     const [oldBadgeSnap, oldAdminSnap] = await Promise.all([tx.get(badgeRef), tx.get(adminRef)]);
     const oldMeta = oldAdminSnap.exists ? oldAdminSnap.data() : {};
-    action = oldBadgeSnap.exists && oldBadgeSnap.data().status === "active" ? "updated" : "granted";
+    const oldBadge = oldBadgeSnap.exists ? oldBadgeSnap.data() : {};
+    const oldExpiry = oldBadge.expiresAt && oldBadge.expiresAt.toMillis ? oldBadge.expiresAt.toMillis() : null;
+    const wasActive = oldBadge.status === "active" && (!oldExpiry || oldExpiry > now.toMillis());
+    action = wasActive ? "updated" : "granted";
     // Public document contains only the fields required to render the badge.
     tx.set(badgeRef, {uid: targetUid, color, status: "active", expiresAt, updatedAt: now});
     // Internal grant metadata is readable only by the Owner Admin and trusted functions.
     tx.set(adminRef, {
       uid: targetUid, color, status: "active",
       grantType: "admin_free", paymentStatus: "not_applicable",
-      grantedBy: adminUid, grantedAt: oldMeta.grantedAt || now,
+      grantedBy: adminUid, grantedAt: wasActive && oldMeta.grantedAt ? oldMeta.grantedAt : now,
       createdAt: oldMeta.createdAt || now, updatedAt: now,
       expiresAt, reason, revokedBy: null, revokedAt: null, revokeReason: null
     });

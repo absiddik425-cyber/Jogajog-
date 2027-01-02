@@ -428,6 +428,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // Internal grant metadata must never be exposed to ordinary signed-in users.
+    match /verifiedBadgeAdmin/{uid} {
+      allow read: if signedIn()
+        && request.auth.token.admin == true
+        && request.auth.token.adminRole == 'owner';
+      allow create, update, delete: if false;
+    }
+
     // Badge grant/revoke audit history is visible only to the Owner Admin.
     match /verifiedBadgeAudit/{auditId} {
       allow read: if signedIn()

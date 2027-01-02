@@ -56,7 +56,7 @@ function installAdminPanel(){
    const rows=await Promise.all(items.map(async item=>{
     let name=item.uid;try{const s=await getDoc(doc(db,"userDirectory",item.uid));if(s.exists())name=s.data().name||name}catch{}
     const date=item.expiresAt?new Date(item.expiresAt).toLocaleDateString("bn-BD"):"মেয়াদ নেই";
-    const status=item.status==="active"?"সক্রিয়":"বাতিল";
+    const status=item.status==="active"?"সক্রিয়":item.status==="expired"?"মেয়াদ শেষ":"বাতিল";
     return '<div class="jog-badge-row"><span>'+badgeMarkup(item.status==="active"?item:null)+'<b>'+esc(name)+'</b><small>'+esc(item.uid)+' · '+status+' · '+date+' · '+(item.grantType==="admin_free"?"Admin Free":"অন্যান্য")+'</small></span>'+(item.status==="active"?'<button class="revoke" type="button" data-revoke="'+esc(item.uid)+'">বাতিল</button>':"")+'</div>';
    }));
    $("#jogBadgeList").innerHTML=rows.join("");
@@ -67,7 +67,7 @@ function installAdminPanel(){
   const host=$("#jogBadgeAudit");if(!host)return;host.textContent="অডিট লোড হচ্ছে…";
   try{const result=await httpsCallable(functions,"listVerifiedBadgeAudit")({});const items=result.data?.items||[];
    if(!items.length){host.textContent="এখনো কোনো Admin কার্যক্রম নেই।";return}
-   host.innerHTML=items.map(item=>{const action=item.action==="granted"?"ব্যাজ দেওয়া":item.action==="updated"?"ব্যাজ/রং পরিবর্তন":"ব্যাজ বাতিল";const date=item.createdAt?new Date(item.createdAt).toLocaleString("bn-BD"):"";return '<div class="jog-badge-row"><span><b>'+esc(action)+'</b><small>'+esc(item.uid)+' · '+esc(item.color||"") +' · '+esc(date)+'</small><small>'+esc(item.reason||"কারণ উল্লেখ নেই")+'</small></span></div>'}).join("");
+   host.innerHTML=items.map(item=>{const action=item.action==="granted"?"ব্যাজ দেওয়া":item.action==="updated"?"ব্যাজ/রং পরিবর্তন":"ব্যাজ বাতিল";const date=item.createdAt?new Date(item.createdAt).toLocaleString("bn-BD"):"";return '<div class="jog-badge-row"><span><b>'+esc(action)+'</b><small>'+esc(item.uid)+' · '+esc(item.color||"") +' · '+esc(date)+'</small><small>'+esc(item.reason||"কারণ উল্লেখ নেই")+'</small><small>Admin UID: '+esc(item.actorUid||"") +'</small></span></div>'}).join("");
   }catch(error){host.textContent="অডিট লোড হয়নি: "+(error.message||error)}
  }
  $("#jogBadgeSearch").addEventListener("input",()=>{

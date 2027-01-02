@@ -1,5 +1,5 @@
 import {auth,db,functions} from "./firebase.js";
-import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {onIdTokenChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,query,orderBy,startAt,endAt,limit,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
@@ -112,7 +112,7 @@ function installAdminPanel(){
 }
 installStyles();
 installAdminPanel();
-onAuthStateChanged(auth,async user=>{
+onIdTokenChanged(auth,async user=>{
  installAdminPanel();
  const panel=document.querySelector("#jogBadgeAdmin");if(!panel)return;
  panel.hidden=true;

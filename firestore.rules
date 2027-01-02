@@ -422,6 +422,20 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // Public-to-signed-in verified badge status. Only trusted Cloud Functions may write.
+    match /verifiedBadges/{uid} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // Badge grant/revoke audit history is visible only to the Owner Admin.
+    match /verifiedBadgeAudit/{auditId} {
+      allow read: if signedIn()
+        && request.auth.token.admin == true
+        && request.auth.token.adminRole == 'owner';
+      allow create, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

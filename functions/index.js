@@ -312,7 +312,7 @@ exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
     return {
       uid: d.id,
       color: v.color || null,
-      status: v.status || "inactive",
+      status: v.status === "active" && v.expiresAt && v.expiresAt.toDate && v.expiresAt.toDate().getTime() <= Date.now() ? "expired" : (v.status || "inactive"),
       grantType: v.grantType || null,
       expiresAt: v.expiresAt && v.expiresAt.toDate ? v.expiresAt.toDate().toISOString() : null,
       updatedAt: v.updatedAt && v.updatedAt.toDate ? v.updatedAt.toDate().toISOString() : null

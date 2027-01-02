@@ -320,3 +320,23 @@ exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
   });
   return {items};
 });
+
+
+exports.listVerifiedBadgeAudit = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  await requireOwnerAdmin(request);
+  const snap = await db.collection("verifiedBadgeAudit").orderBy("createdAt", "desc").limit(100).get();
+  const items = snap.docs.map((d) => {
+    const v = d.data();
+    return {
+      id: d.id,
+      uid: v.uid || "",
+      color: v.color || null,
+      action: v.action || "updated",
+      grantType: v.grantType || null,
+      actorUid: v.actorUid || "",
+      reason: v.reason || "",
+      createdAt: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate().toISOString() : null
+    };
+  });
+  return {items};
+});

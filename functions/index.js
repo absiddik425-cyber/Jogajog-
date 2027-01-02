@@ -187,3 +187,136 @@ exports.claimInitialAdmin = onCall({
  await db.collection("adminUsers").doc(uid).set({uid,email,role:"owner",updatedAt:FieldValue.serverTimestamp()},{merge:true});
  return {eligible:true,admin:true,role:"owner"};
 });
+
+
+// Verified badges: grants are Admin-free only. Payment collection/gateway is
+// intentionally not implemented in this release.
+async function requireOwnerAdmin(request) {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in.");
+  const uid = request.auth.uid;
+  if (request.auth.token.admin !== true || request.auth.token.adminRole !== "owner") {
+    throw new HttpsError("permission-denied", "Owner Admin permission is required.");
+  }
+  const adminSnap = await db.collection("adminUsers").doc(uid).get();
+  if (!adminSnap.exists || adminSnap.data().role !== "owner") {
+    throw new HttpsError("permission-denied", "The Owner Admin record is not active.");
+  }
+  return uid;
+}
+
+const BADGE_COLORS = new Set(["green", "yellow", "red"]);
+const BADGE_REGION_OPTIONS = {
+  region: REGION, maxInstances: 1, concurrency: 5, memory: "256MiB",
+  timeoutSeconds: 30, enforceAppCheck: false
+};
+
+exports.grantVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  const adminUid = await requireOwnerAdmin(request);
+  const data = request.data || {};
+  const targetUid = typeof data.targetUid === "string" ? data.targetUid.trim() : "";
+  const color = typeof data.color === "string" ? data.color : "";
+  const reason = typeof data.reason === "string" ? data.reason.trim().slice(0, 250) : "";
+  if (!targetUid || targetUid.length > 128) {
+    throw new HttpsError("invalid-argument", "A valid target account is required.");
+  }
+  if (!BADGE_COLORS.has(color)) {
+    throw new HttpsError("invalid-argument", "Choose green, yellow, or red.");
+  }
+  let expiresAt = null;
+  if (data.expiresAt !== null && data.expiresAt !== undefined && data.expiresAt !== "") {
+    const parsed = new Date(data.expiresAt);
+    if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+      throw new HttpsError("invalid-argument", "Expiry must be a future date.");
+    }
+    expiresAt = Timestamp.fromDate(parsed);
+  }
+  const target = await getAuth().getUser(targetUid).catch(() => null);
+  if (!target) throw new HttpsError("not-found", "The selected account does not exist.");
+  const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const auditRef = db.collection("verifiedBadgeAudit").doc();
+  const now = Timestamp.now();
+  let action = "granted";
+  await db.runTransaction(async (tx) => {
+    const oldSnap = await tx.get(badgeRef);
+    const old = oldSnap.exists ? oldSnap.data() : {};
+    action = oldSnap.exists && old.status === "active" ? "updated" : "granted";
+    tx.set(badgeRef, {
+      uid: targetUid,
+      color,
+      status: "active",
+      grantType: "admin_free",
+      paymentStatus: "not_applicable",
+      grantedBy: adminUid,
+      grantedAt: old.grantedAt || now,
+      createdAt: old.createdAt || now,
+      updatedAt: now,
+      expiresAt,
+      reason
+    });
+    tx.create(auditRef, {
+      action,
+      uid: targetUid,
+      color,
+      grantType: "admin_free",
+      paymentStatus: "not_applicable",
+      actorUid: adminUid,
+      reason,
+      expiresAt,
+      createdAt: now
+    });
+  });
+  return {success: true, uid: targetUid, color, grantType: "admin_free", action};
+});
+
+exports.revokeVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  const adminUid = await requireOwnerAdmin(request);
+  const data = request.data || {};
+  const targetUid = typeof data.targetUid === "string" ? data.targetUid.trim() : "";
+  const reason = typeof data.reason === "string" ? data.reason.trim().slice(0, 250) : "";
+  if (!targetUid || targetUid.length > 128) {
+    throw new HttpsError("invalid-argument", "A valid target account is required.");
+  }
+  const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const auditRef = db.collection("verifiedBadgeAudit").doc();
+  const now = Timestamp.now();
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(badgeRef);
+    if (!snap.exists) throw new HttpsError("not-found", "No badge exists for this account.");
+    const old = snap.data();
+    if (old.status !== "active") throw new HttpsError("failed-precondition", "This badge is already inactive.");
+    tx.update(badgeRef, {
+      status: "revoked",
+      revokedBy: adminUid,
+      revokedAt: now,
+      updatedAt: now,
+      revokeReason: reason
+    });
+    tx.create(auditRef, {
+      action: "revoked",
+      uid: targetUid,
+      color: old.color || null,
+      grantType: old.grantType || "admin_free",
+      actorUid: adminUid,
+      reason,
+      createdAt: now
+    });
+  });
+  return {success: true, uid: targetUid, action: "revoked"};
+});
+
+exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  await requireOwnerAdmin(request);
+  const snap = await db.collection("verifiedBadges").orderBy("updatedAt", "desc").limit(100).get();
+  const items = snap.docs.map((d) => {
+    const v = d.data();
+    return {
+      uid: d.id,
+      color: v.color || null,
+      status: v.status || "inactive",
+      grantType: v.grantType || null,
+      expiresAt: v.expiresAt && v.expiresAt.toDate ? v.expiresAt.toDate().toISOString() : null,
+      updatedAt: v.updatedAt && v.updatedAt.toDate ? v.updatedAt.toDate().toISOString() : null
+    };
+  });
+  return {items};
+});

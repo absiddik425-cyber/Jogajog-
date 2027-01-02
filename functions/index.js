@@ -187,3 +187,144 @@ exports.claimInitialAdmin = onCall({
  await db.collection("adminUsers").doc(uid).set({uid,email,role:"owner",updatedAt:FieldValue.serverTimestamp()},{merge:true});
  return {eligible:true,admin:true,role:"owner"};
 });
+
+
+// Verified badges: grants are Admin-free only. Payment collection/gateway is
+// intentionally not implemented in this release.
+async function requireOwnerAdmin(request) {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in.");
+  const uid = request.auth.uid;
+  if (request.auth.token.admin !== true || request.auth.token.adminRole !== "owner") {
+    throw new HttpsError("permission-denied", "Owner Admin permission is required.");
+  }
+  const adminSnap = await db.collection("adminUsers").doc(uid).get();
+  if (!adminSnap.exists || adminSnap.data().role !== "owner") {
+    throw new HttpsError("permission-denied", "The Owner Admin record is not active.");
+  }
+  return uid;
+}
+
+const BADGE_COLORS = new Set(["green", "yellow", "red"]);
+const BADGE_REGION_OPTIONS = {
+  region: REGION, maxInstances: 1, concurrency: 5, memory: "256MiB",
+  timeoutSeconds: 30, enforceAppCheck: false
+};
+
+exports.grantVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  const adminUid = await requireOwnerAdmin(request);
+  const data = request.data || {};
+  const targetUid = typeof data.targetUid === "string" ? data.targetUid.trim() : "";
+  const color = typeof data.color === "string" ? data.color : "";
+  const reason = typeof data.reason === "string" ? data.reason.trim().slice(0, 250) : "";
+  if (!targetUid || targetUid.length > 128) {
+    throw new HttpsError("invalid-argument", "A valid target account is required.");
+  }
+  if (!BADGE_COLORS.has(color)) {
+    throw new HttpsError("invalid-argument", "Choose green, yellow, or red.");
+  }
+  let expiresAt = null;
+  if (data.expiresAt !== null && data.expiresAt !== undefined && data.expiresAt !== "") {
+    const parsed = new Date(data.expiresAt);
+    if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+      throw new HttpsError("invalid-argument", "Expiry must be a future date.");
+    }
+    expiresAt = Timestamp.fromDate(parsed);
+  }
+  const target = await getAuth().getUser(targetUid).catch(() => null);
+  if (!target) throw new HttpsError("not-found", "The selected account does not exist.");
+  const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const adminRef = db.collection("verifiedBadgeAdmin").doc(targetUid);
+  const auditRef = db.collection("verifiedBadgeAudit").doc();
+  const now = Timestamp.now();
+  let action = "granted";
+  await db.runTransaction(async (tx) => {
+    const [oldBadgeSnap, oldAdminSnap] = await Promise.all([tx.get(badgeRef), tx.get(adminRef)]);
+    const oldMeta = oldAdminSnap.exists ? oldAdminSnap.data() : {};
+    action = oldBadgeSnap.exists && oldBadgeSnap.data().status === "active" ? "updated" : "granted";
+    // Public document contains only the fields required to render the badge.
+    tx.set(badgeRef, {uid: targetUid, color, status: "active", expiresAt, updatedAt: now});
+    // Internal grant metadata is readable only by the Owner Admin and trusted functions.
+    tx.set(adminRef, {
+      uid: targetUid, color, status: "active",
+      grantType: "admin_free", paymentStatus: "not_applicable",
+      grantedBy: adminUid, grantedAt: oldMeta.grantedAt || now,
+      createdAt: oldMeta.createdAt || now, updatedAt: now,
+      expiresAt, reason, revokedBy: null, revokedAt: null, revokeReason: null
+    });
+    tx.create(auditRef, {
+      action, uid: targetUid, color, grantType: "admin_free",
+      paymentStatus: "not_applicable", actorUid: adminUid,
+      reason, expiresAt, createdAt: now
+    });
+  });
+  return {success: true, uid: targetUid, color, grantType: "admin_free", action};
+});
+
+exports.revokeVerifiedBadge = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  const adminUid = await requireOwnerAdmin(request);
+  const data = request.data || {};
+  const targetUid = typeof data.targetUid === "string" ? data.targetUid.trim() : "";
+  const reason = typeof data.reason === "string" ? data.reason.trim().slice(0, 250) : "";
+  if (!targetUid || targetUid.length > 128) {
+    throw new HttpsError("invalid-argument", "A valid target account is required.");
+  }
+  const badgeRef = db.collection("verifiedBadges").doc(targetUid);
+  const adminRef = db.collection("verifiedBadgeAdmin").doc(targetUid);
+  const auditRef = db.collection("verifiedBadgeAudit").doc();
+  const now = Timestamp.now();
+  await db.runTransaction(async (tx) => {
+    const [badgeSnap, adminSnap] = await Promise.all([tx.get(badgeRef), tx.get(adminRef)]);
+    if (!badgeSnap.exists) throw new HttpsError("not-found", "No badge exists for this account.");
+    const oldMeta = adminSnap.exists ? adminSnap.data() : {};
+    if (badgeSnap.data().status !== "active") throw new HttpsError("failed-precondition", "This badge is already inactive.");
+    tx.update(badgeRef, {status: "revoked", updatedAt: now});
+    if (adminSnap.exists) tx.update(adminRef, {
+      status: "revoked", revokedBy: adminUid, revokedAt: now,
+      updatedAt: now, revokeReason: reason
+    });
+    tx.create(auditRef, {
+      action: "revoked", uid: targetUid,
+      color: badgeSnap.data().color || null,
+      grantType: oldMeta.grantType || "admin_free",
+      actorUid: adminUid, reason, createdAt: now
+    });
+  });
+  return {success: true, uid: targetUid, action: "revoked"};
+});
+
+exports.listVerifiedBadges = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  await requireOwnerAdmin(request);
+  const snap = await db.collection("verifiedBadgeAdmin").orderBy("updatedAt", "desc").limit(100).get();
+  const items = snap.docs.map((d) => {
+    const v = d.data();
+    const expired = v.status === "active" && v.expiresAt && v.expiresAt.toDate && v.expiresAt.toDate().getTime() <= Date.now();
+    return {
+      uid: d.id,
+      color: v.color || null,
+      status: expired ? "expired" : (v.status || "inactive"),
+      grantType: v.grantType || null,
+      expiresAt: v.expiresAt && v.expiresAt.toDate ? v.expiresAt.toDate().toISOString() : null,
+      updatedAt: v.updatedAt && v.updatedAt.toDate ? v.updatedAt.toDate().toISOString() : null
+    };
+  });
+  return {items};
+});
+
+exports.listVerifiedBadgeAudit = onCall(BADGE_REGION_OPTIONS, async (request) => {
+  await requireOwnerAdmin(request);
+  const snap = await db.collection("verifiedBadgeAudit").orderBy("createdAt", "desc").limit(100).get();
+  const items = snap.docs.map((d) => {
+    const v = d.data();
+    return {
+      id: d.id,
+      uid: v.uid || "",
+      color: v.color || null,
+      action: v.action || "updated",
+      grantType: v.grantType || null,
+      actorUid: v.actorUid || "",
+      reason: v.reason || "",
+      createdAt: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate().toISOString() : null
+    };
+  });
+  return {items};
+});

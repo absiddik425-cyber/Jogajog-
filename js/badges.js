@@ -42,7 +42,7 @@ function installAdminPanel(){
  const settings=document.querySelector("#settingsDialog");
  if(!settings||document.querySelector("#jogBadgeAdmin"))return;
  const panel=document.createElement("section");panel.id="jogBadgeAdmin";panel.className="jog-badge-admin";panel.hidden=true;
- panel.innerHTML='<h3>Admin · Verified Badge</h3><p>এখান থেকে বিনামূল্যে ভেরিফাইড ব্যাজ দিন, রং পরিবর্তন করুন, মেয়াদ নির্ধারণ করুন অথবা বাতিল করুন। এখানে কোনো পেমেন্ট বা টাকা কাটার ব্যবস্থা নেই।</p><label>ব্যবহারকারীর নাম খুঁজুন<input id="jogBadgeSearch" type="search" placeholder="কমপক্ষে ২ অক্ষর লিখুন"></label><div id="jogBadgeSearchResults" class="jog-badge-results"></div><div id="jogBadgeSelected" hidden></div><label>ব্যাজের রং<select id="jogBadgeColor"><option value="green">সবুজ — ৳১৫০/মাস (পরবর্তী পেমেন্ট আপডেট)</option><option value="yellow">হলুদ — ৳২৫০/মাস (পরবর্তী পেমেন্ট আপডেট)</option><option value="red">লাল — ৳৪০০/মাস (পরবর্তী পেমেন্ট আপডেট)</option></select></label><label>মেয়াদ শেষের তারিখ (ঐচ্ছিক)<input id="jogBadgeExpiry" type="date"></label><label>কারণ / নোট (ঐচ্ছিক)<input id="jogBadgeReason" type="text" maxlength="250" placeholder="Admin-এর নোট"></label><button id="jogBadgeGrant" type="button" disabled>বিনামূল্যে ব্যাজ দিন / রং পরিবর্তন</button><p id="jogBadgeStatus" role="status"></p><h4>ব্যাজপ্রাপ্ত অ্যাকাউন্ট</h4><div id="jogBadgeList" class="jog-badge-list">তালিকা লোড হচ্ছে…</div>';
+ panel.innerHTML='<h3>Admin · Verified Badge</h3><p>এখান থেকে বিনামূল্যে ভেরিফাইড ব্যাজ দিন, রং পরিবর্তন করুন, মেয়াদ নির্ধারণ করুন অথবা বাতিল করুন। এখানে কোনো পেমেন্ট বা টাকা কাটার ব্যবস্থা নেই।</p><label>ব্যবহারকারীর নাম খুঁজুন<input id="jogBadgeSearch" type="search" placeholder="কমপক্ষে ২ অক্ষর লিখুন"></label><div id="jogBadgeSearchResults" class="jog-badge-results"></div><div id="jogBadgeSelected" hidden></div><label>ব্যাজের রং<select id="jogBadgeColor"><option value="green">সবুজ — ৳১৫০/মাস (পরবর্তী পেমেন্ট আপডেট)</option><option value="yellow">হলুদ — ৳২৫০/মাস (পরবর্তী পেমেন্ট আপডেট)</option><option value="red">লাল — ৳৪০০/মাস (পরবর্তী পেমেন্ট আপডেট)</option></select></label><label>মেয়াদ শেষের তারিখ (ঐচ্ছিক)<input id="jogBadgeExpiry" type="date"></label><label>কারণ / নোট (ঐচ্ছিক)<input id="jogBadgeReason" type="text" maxlength="250" placeholder="Admin-এর নোট"></label><button id="jogBadgeGrant" type="button" disabled>বিনামূল্যে ব্যাজ দিন / রং পরিবর্তন</button><p id="jogBadgeStatus" role="status"></p><h4>ব্যাজপ্রাপ্ত অ্যাকাউন্ট</h4><div id="jogBadgeList" class="jog-badge-list">তালিকা লোড হচ্ছে…</div><h4>Admin কার্যক্রমের অডিট ইতিহাস</h4><div id="jogBadgeAudit" class="jog-badge-list">অডিট লোড হচ্ছে…</div>';
  settings.append(panel);
  let selectedUid=null,searchTimer=null;
  const $=s=>panel.querySelector(s);
@@ -60,7 +60,15 @@ function installAdminPanel(){
     return '<div class="jog-badge-row"><span>'+badgeMarkup(item.status==="active"?item:null)+'<b>'+esc(name)+'</b><small>'+esc(item.uid)+' · '+status+' · '+date+' · '+(item.grantType==="admin_free"?"Admin Free":"অন্যান্য")+'</small></span>'+(item.status==="active"?'<button class="revoke" type="button" data-revoke="'+esc(item.uid)+'">বাতিল</button>':"")+'</div>';
    }));
    $("#jogBadgeList").innerHTML=rows.join("");
+   await loadAudit();
   }catch(error){$("#jogBadgeList").textContent="তালিকা লোড হয়নি: "+(error.message||error)}
+ }
+ async function loadAudit(){
+  const host=$("#jogBadgeAudit");if(!host)return;host.textContent="অডিট লোড হচ্ছে…";
+  try{const result=await httpsCallable(functions,"listVerifiedBadgeAudit")({});const items=result.data?.items||[];
+   if(!items.length){host.textContent="এখনো কোনো Admin কার্যক্রম নেই।";return}
+   host.innerHTML=items.map(item=>{const action=item.action==="granted"?"ব্যাজ দেওয়া":item.action==="updated"?"ব্যাজ/রং পরিবর্তন":"ব্যাজ বাতিল";const date=item.createdAt?new Date(item.createdAt).toLocaleString("bn-BD"):"";return '<div class="jog-badge-row"><span><b>'+esc(action)+'</b><small>'+esc(item.uid)+' · '+esc(item.color||"") +' · '+esc(date)+'</small><small>'+esc(item.reason||"কারণ উল্লেখ নেই")+'</small></span></div>'}).join("");
+  }catch(error){host.textContent="অডিট লোড হয়নি: "+(error.message||error)}
  }
  $("#jogBadgeSearch").addEventListener("input",()=>{
   clearTimeout(searchTimer);selectedUid=null;$("#jogBadgeGrant").disabled=true;$("#jogBadgeSelected").hidden=true;
